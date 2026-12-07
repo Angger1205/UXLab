@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UXLab: PerpusGo UI Fixer — Media Pembelajaran Interaktif</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body class="track-b">
+  <!-- Top Header Bar -->
+  <header id="appHeader" class="app-header">
+    <div class="header-left">
+      <div id="brandLogoTrigger" class="brand">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+            <rect width="36" height="36" rx="9" fill="#4338CA"/>
+            <path d="M9 10.5C9 9.67 9.67 9 10.5 9H16.5C17.33 9 18 9.67 18 10.5V26.5C18 25.67 17.33 25 16.5 25H10.5C9.67 25 9 25.67 9 26.5V10.5Z" fill="#EEF2FF"/>
+            <path d="M27 10.5C27 9.67 26.33 9 25.5 9H19.5C18.67 9 18 9.67 18 10.5V26.5C18 25.67 18.67 25 19.5 25H25.5C26.33 25 27 25.67 27 26.5V10.5Z" fill="#C7D2FE"/>
+            <circle cx="26.5" cy="25.5" r="5.5" fill="#10B981" stroke="#4338CA" stroke-width="1.5"/>
+            <path d="M24.3 25.5L25.8 27L28.7 24" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <span class="brand-title">UXLab</span>
+          <span class="brand-subtitle">PerpusGo UI Fixer</span>
+        </div>
+      </div>
+
+      <div class="group-input-wrap">
+        <label for="groupNameInput" class="sr-only">Nama atau Nomor Kelompok</label>
+        <input
+          id="groupNameInput"
+          type="text"
+          maxlength="40"
+          placeholder="Nama / No Kelompok"
+          aria-label="Nama atau Nomor Kelompok"
+          readonly
+        >
+      </div>
+    </div>
+
+    <div class="header-center">
+      <div id="trackSelector" class="segmented-control track-selector teacher-only" role="group" aria-label="Pilih Mode Jalur">
+        <button type="button" class="seg-btn" data-track="A" title="Jalur A: Pendampingan dengan target nilai">Jalur A</button>
+        <button type="button" class="seg-btn is-active" data-track="B" title="Jalur B: Reguler mandiri">Jalur B</button>
+        <button type="button" class="seg-btn" data-track="C" title="Jalur C: Pengayaan Error State &amp; Dark Mode">Jalur C</button>
+      </div>
+      <div class="student-only student-track-wrap">
+        <div id="lockedTrackBadge" class="locked-track-badge is-track-b">🔒 Jalur B (Reguler)</div>
+        <button id="btnUpgradeToC" type="button" class="btn-upgrade-c is-hidden" title="Selesai lebih cepat? Lanjut ke Jalur C untuk nilai tambah">↑ Lanjut Jalur C</button>
+      </div>
+      <div id="headerScoreBadge" class="score-pill is-fail" aria-live="polite">
+        Skor UX: 0/6
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button id="btnTutorial" type="button" class="btn-header" title="Panduan Cepat Penggunaan">
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true">
+          <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M8.2 7.6C8.5 6.8 9.2 6.3 10.1 6.3C11.2 6.3 12 7 12 8C12 8.9 11.4 9.4 10.5 9.8C10.1 10 9.9 10.3 9.9 10.8V11.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          <circle cx="10" cy="13.8" r="1" fill="currentColor"/>
+        </svg>
+        <span>Panduan</span>
+      </button>
+
+      <button id="btnReference" type="button" class="btn-header jalur-a-or-teacher-only" title="Kartu Referensi Prinsip UI">
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true">
+          <rect x="3.5" y="3" width="13" height="14" rx="2" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M6.5 7H13.5M6.5 10H13.5M6.5 13H10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+        <span>Referensi UI</span>
+      </button>
+
+      <div class="dropdown-wrap teacher-only">
+        <button id="btnTeacherMode" type="button" class="btn-header" aria-haspopup="true" aria-expanded="false">
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true">
+            <path d="M10 3L2.5 7L10 11L17.5 7L10 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M5.5 9V13.5C5.5 14.8 7.5 16 10 16C12.5 16 14.5 14.8 14.5 13.5V9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <span>Mode Guru</span>
+          <svg viewBox="0 0 16 16" width="12" height="12" fill="none" aria-hidden="true">
+            <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div id="teacherMenu" class="dropdown-menu" role="menu" aria-label="Preset Mode Guru">
+          <div class="dropdown-header">Mode Guru (Preset Kelas)</div>
+          <button type="button" class="dropdown-item" data-preset="preset-broken" role="menuitem">
+            <strong>Preset Fase 1 — PerpusGo Rusak Parah</strong>
+            <span>Semua 5 cacat aktif (0/6 Lulus)</span>
+          </button>
+          <button type="button" class="dropdown-item" data-preset="preset-clinic-1" role="menuitem">
+            <strong>Audit Clinic #1 (Anonim)</strong>
+            <span>Kontras teks pucat + hierarki tipografi terbalik</span>
+          </button>
+          <button type="button" class="dropdown-item" data-preset="preset-clinic-2" role="menuitem">
+            <strong>Audit Clinic #2 (Anonim)</strong>
+            <span>Sampul gepeng + ikon navigasi abstrak tanpa label</span>
+          </button>
+          <button type="button" class="dropdown-item" data-preset="preset-clinic-3" role="menuitem">
+            <strong>Audit Clinic #3 (Anonim)</strong>
+            <span>Tombol kecil rapat + tanpa umpan balik</span>
+          </button>
+          <div class="dropdown-divider" role="separator"></div>
+          <button type="button" class="dropdown-item" data-teacher-action="reset-session" role="menuitem">
+            <strong>🔄 Reset Sesi PC (Ganti Kelompok)</strong>
+            <span>Hapus kunci jalur &amp; buka layar awal</span>
+          </button>
+          <button type="button" class="dropdown-item" data-teacher-action="exit-teacher" role="menuitem">
+            <strong>🚪 Keluar Mode Guru</strong>
+            <span>Sembunyikan menu guru</span>
+          </button>
+        </div>
+      </div>
+
+      <button id="btnMuteToggle" type="button" class="btn-header btn-icon-only" title="Suara Aktif (Klik untuk Mute)" aria-label="Toggle Suara Audio">
+        <svg id="iconAudioOn" viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+          <path d="M3.5 8H6.8L11 4.5V15.5L6.8 12H3.5V8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          <path d="M13.8 7.2C14.7 8 15.2 9 15.2 10C15.2 11 14.7 12 13.8 12.8M15.8 5.2C17.2 6.5 18 8.2 18 10C18 11.8 17.2 13.5 15.8 14.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <svg id="iconAudioOff" class="is-hidden" viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+          <path d="M3.5 8H6.8L11 4.5V15.5L6.8 12H3.5V8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          <path d="M13.8 7.5L17.8 12.5M17.8 7.5L13.8 12.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <button id="btnExportPng" type="button" class="btn-primary-header">
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true">
+          <path d="M10 3.5V12.5M10 12.5L6.5 9M10 12.5L13.5 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M4 14.5V15.5C4 16.05 4.45 16.5 5 16.5H15C15.55 16.5 16 16.05 16 15.5V14.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span>Unduh Bukti PNG</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Three-Column Workspace -->
+  <main class="workspace">
+    <!-- LEFT PANEL: Inspector & Kontrol Perbaikan -->
+    <section id="inspectorPanel" class="panel inspector-panel" aria-label="Inspector Perbaikan UI dan Aset">
+      <div class="panel-header">
+        <div>
+          <h1 class="panel-title">Inspector Desain UI</h1>
+          <p class="panel-desc">Perbaiki properti PerpusGo secara real-time</p>
+        </div>
+      </div>
+
+      <!-- Jalur A Scaffolding Banner -->
+      <div id="jalurABar" class="jalur-a-bar">
+        <div class="jalur-a-info">
+          <span class="jalur-a-tag">Mode Pendampingan (Jalur A)</span>
+          <button id="btnQuickRefFromA" type="button" class="link-btn">Lihat Prinsip UI</button>
+        </div>
+        <button id="btnToggleJalurAHints" type="button" class="btn-hint-toggle is-on">
+          Sembunyikan Petunjuk
+        </button>
+      </div>
+
+      <!-- Category Tab Navigation -->
+      <nav id="inspectorTabs" class="inspector-tabs" role="tablist" aria-label="Kategori Perbaikan UI">
+        <button type="button" class="tab-btn is-active" data-tab="color" role="tab" aria-selected="true">
+          <span class="tab-status-dot is-fail" data-dot="color"></span>
+          <span>1. Warna</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="typo" role="tab" aria-selected="false">
+          <span class="tab-status-dot is-fail" data-dot="typo"></span>
+          <span>2. Tipografi</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="touch" role="tab" aria-selected="false">
+          <span class="tab-status-dot is-fail" data-dot="touch"></span>
+          <span>3. Tombol</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="assets" role="tab" aria-selected="false">
+          <span class="tab-status-dot is-fail" data-dot="assets"></span>
+          <span>4. Aset &amp; Nav</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="feedback" role="tab" aria-selected="false">
+          <span class="tab-status-dot is-fail" data-dot="feedback"></span>
+          <span>5. Feedback</span>
+        </button>
+        <button type="button" class="tab-btn jalur-c-only" data-tab="error" role="tab" aria-selected="false">
+          <span class="tab-status-dot is-fail" data-dot="error"></span>
+          <span>6. Error State</span>
+        </button>
+        <button type="button" class="tab-btn jalur-c-only" data-tab="dark" role="tab" aria-selected="false">
+          <span class="tab-status-dot is-fail" data-dot="dark"></span>
+          <span>7. Dark Mode</span>
+        </button>
+      </nav>
+
+      <!-- Tab Panels Container -->
+      <div class="inspector-body">
+        <!-- TAB 1: Warna & Kontras -->
+        <div id="panel-color" class="tab-panel is-active" role="tabpanel">
+          <div class="wcag-card is-fail" id="wcagMainBadge">
+            <div class="wcag-card-top">
+              <span class="wcag-label">Rasio Kontras Teks Utama (WCAG 2.1)</span>
+              <span class="jalur-a-hint">Target: ≥ 4.5:1</span>
+            </div>
+            <div class="wcag-card-main">
+              <span id="wcagMainRatio" class="wcag-ratio">1.48:1</span>
+              <span id="wcagMainStatus" class="wcag-status-pill is-fail">GAGAL (&lt; 4.5:1)</span>
+            </div>
+            <div id="wcagButtonBadge" class="wcag-sub-row">
+              Kontras Tombol Aksi: <strong>2.75:1</strong> — GAGAL (Target ≥ 4.5:1)
+            </div>
+          </div>
+
+          <!-- Card BG -->
+          <div class="control-group">
+            <div class="control-head">
+              <label for="ctrlCardBgHex">Warna Latar Kartu</label>
+              <span class="jalur-a-hint">Saran: #FFFFFF / #F8FAFC</span>
+            </div>
+            <div class="color-input-row">
+              <input id="ctrlCardBg" type="color" value="#FFFFFF" aria-label="Pilih warna latar kartu">
+              <input id="ctrlCardBgHex" type="text" class="hex-input" value="#FFFFFF" maxlength="7" aria-label="Kode HEX latar kartu">
+            </div>
+            <div class="swatch-row" data-target="cardBg">
+              <button type="button" class="swatch-btn" data-color="#FFFFFF" style="background:#FFFFFF" title="Putih Bersih (#FFFFFF)"></button>
+              <button type="button" class="swatch-btn" data-color="#F8FAFC" style="background:#F8FAFC" title="Slate 50 (#F8FAFC)"></button>
+              <button type="button" class="swatch-btn" data-color="#FFFBEB" style="background:#FFFBEB" title="Krem Hangat (#FFFBEB)"></button>
+              <button type="button" class="swatch-btn" data-color="#F1F5F9" style="background:#F1F5F9" title="Abu Lembut (#F1F5F9)"></button>
+            </div>
+          </div>
+
+          <!-- Text Color -->
+          <div class="control-group">
+            <div class="control-head">
+              <label for="ctrlTextColorHex">Warna Teks Utama</label>
+              <span class="jalur-a-hint">Target: Kontras ≥ 4.5:1</span>
+            </div>
+            <div class="color-input-row">
+              <input id="ctrlTextColor" type="color" value="#CBD5E1" aria-label="Pilih warna teks utama">
+              <input id="ctrlTextColorHex" type="text" class="hex-input" value="#CBD5E1" maxlength="7" aria-label="Kode HEX teks utama">
+            </div>
+            <div class="swatch-row" data-target="textColor">
+              <button type="button" class="swatch-btn" data-color="#CBD5E1" style="background:#CBD5E1" title="Abu Pucat — Rusak (#CBD5E1)"></button>
+              <button type="button" class="swatch-btn" data-color="#1E293B" style="background:#1E293B" title="Slate 800 — Tinggi (#1E293B)"></button>
+              <button type="button" class="swatch-btn" data-color="#0F172A" style="background:#0F172A" title="Slate 900 — Maksimal (#0F172A)"></button>
+              <button type="button" class="swatch-btn" data-color="#334155" style="background:#334155" title="Slate 700 (#334155)"></button>
+            </div>
+          </div>
+
+          <!-- Accent Color -->
+          <div class="control-group">
+            <div class="control-head">
+              <label for="ctrlAccentColorHex">Warna Aksen Tombol</label>
+              <span class="jalur-a-hint">Target Tombol: ≥ 4.5:1</span>
+            </div>
+            <div class="color-input-row">
+              <input id="ctrlAccentColor" type="color" value="#94A3B8" aria-label="Pilih warna aksen tombol">
+              <input id="ctrlAccentColorHex" type="text" class="hex-input" value="#94A3B8" maxlength="7" aria-label="Kode HEX aksen tombol">
+            </div>
+            <div class="swatch-row" data-target="accentColor">
+              <button type="button" class="swatch-btn" data-color="#94A3B8" style="background:#94A3B8" title="Abu Pudar — Rusak (#94A3B8)"></button>
+              <button type="button" class="swatch-btn" data-color="#1D4ED8" style="background:#1D4ED8" title="Biru Perpus (#1D4ED8)"></button>
+              <button type="button" class="swatch-btn" data-color="#0F766E" style="background:#0F766E" title="Teal Akademik (#0F766E)"></button>
+              <button type="button" class="swatch-btn" data-color="#4338CA" style="background:#4338CA" title="Indigo (#4338CA)"></button>
+              <button type="button" class="swatch-btn" data-color="#047857" style="background:#047857" title="Hijau Zamrud (#047857)"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: Tipografi & Hierarki Visual -->
+        <div id="panel-typo" class="tab-panel" role="tabpanel">
+          <div class="control-group">
+            <div class="control-head">
+              <span class="control-label">Jenis Font Aplikasi</span>
+              <span class="jalur-a-hint">Target: Sans-Serif</span>
+            </div>
+            <div class="segmented-control full-width" role="group" aria-label="Jenis Font">
+              <button id="ctrlFontDecorative" type="button" class="seg-btn is-active" data-font="decorative">Dekoratif / Cursive</button>
+              <button id="ctrlFontSans" type="button" class="seg-btn" data-font="sans">Sans-Serif Bersih</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <label for="ctrlTitleSize">Ukuran Judul Buku: <strong id="valTitleSize">12px</strong></label>
+              <span class="jalur-a-hint">Target: 20–24px + Bold</span>
+            </div>
+            <input id="ctrlTitleSize" type="range" min="10" max="28" step="1" value="12">
+            <div class="range-scale"><span>10px</span><span>20px</span><span>28px</span></div>
+
+            <label class="switch-row mt-sm">
+              <span class="switch-label">Judul Tebal (Bold)</span>
+              <input id="ctrlTitleBold" type="checkbox" class="toggle-input">
+              <span class="toggle-track" aria-hidden="true"></span>
+            </label>
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <label for="ctrlBodySize">Ukuran Teks Deskripsi/Isi: <strong id="valBodySize">20px</strong></label>
+              <span class="jalur-a-hint">Target: 13–16px (&lt; Judul)</span>
+            </div>
+            <input id="ctrlBodySize" type="range" min="10" max="24" step="1" value="20">
+            <div class="range-scale"><span>10px</span><span>14px</span><span>24px</span></div>
+          </div>
+
+          <div id="typoHierarchyBadge" class="diagnostic-pill is-fail">
+            Hierarki Terbalik: Judul (12px) lebih kecil dari Isi (20px)
+          </div>
+        </div>
+
+        <!-- TAB 3: Target Sentuh, Jarak & Hierarki Tombol -->
+        <div id="panel-touch" class="tab-panel" role="tabpanel">
+          <div class="control-group">
+            <div class="control-head">
+              <label for="ctrlButtonHeight">Tinggi Tombol Aksi: <strong id="valButtonHeight">28px</strong></label>
+              <span class="jalur-a-hint">Min: 44px</span>
+            </div>
+            <input id="ctrlButtonHeight" type="range" min="24" max="56" step="1" value="28">
+            <div class="range-scale"><span>24px</span><span>44px</span><span>56px</span></div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <label for="ctrlButtonGap">Jarak Pemisah (Gap): <strong id="valButtonGap">2px</strong></label>
+              <span class="jalur-a-hint">Min: 8px</span>
+            </div>
+            <input id="ctrlButtonGap" type="range" min="0" max="24" step="1" value="2">
+            <div class="range-scale"><span>0px</span><span>8px</span><span>24px</span></div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <span class="control-label">Gaya Hierarki Tombol "Batal"</span>
+              <span class="jalur-a-hint">Target: Sekunder</span>
+            </div>
+            <div class="segmented-control full-width" role="group" aria-label="Gaya Tombol Batal">
+              <button id="ctrlCancelSame" type="button" class="seg-btn is-active" data-cancel-style="same">Sama (Solid)</button>
+              <button id="ctrlCancelSecondary" type="button" class="seg-btn" data-cancel-style="secondary">Sekunder (Outlined)</button>
+            </div>
+            <p class="helper-note">Tombol utama (Pinjam) harus dominan; tombol Batal harus terlihat sebagai aksi sekunder.</p>
+          </div>
+        </div>
+
+        <!-- TAB 4: Pengelolaan Aset Grafis & Navigasi -->
+        <div id="panel-assets" class="tab-panel" role="tabpanel">
+          <div class="control-group">
+            <div class="control-head">
+              <span class="control-label">Rasio Sampul Buku</span>
+              <span class="jalur-a-hint">Rasio: 2:3</span>
+            </div>
+            <div class="segmented-control full-width" role="group" aria-label="Rasio Sampul Buku">
+              <button id="ctrlCoverStretched" type="button" class="seg-btn is-active" data-cover="stretched">Tarik Paksa (Gepeng)</button>
+              <button id="ctrlCoverProportional" type="button" class="seg-btn" data-cover="ratio-2-3">Proporsional 2:3</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <span class="control-label">Lencana Status Buku</span>
+              <span class="jalur-a-hint">Target: Aktif</span>
+            </div>
+            <label class="switch-row">
+              <span class="switch-label">Lencana Kontras ("Tersedia" Hijau / "Dipinjam" Merah)</span>
+              <input id="ctrlStatusBadge" type="checkbox" class="toggle-input">
+              <span class="toggle-track" aria-hidden="true"></span>
+            </label>
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <span class="control-label">Gaya Ikon Navigasi Bawah</span>
+              <span class="jalur-a-hint">Target: Universal</span>
+            </div>
+            <div class="segmented-control full-width" role="group" aria-label="Gaya Ikon Navigasi">
+              <button id="ctrlNavAbstract" type="button" class="seg-btn is-active" data-nav-style="abstract">Geometris Abstrak</button>
+              <button id="ctrlNavUniversal" type="button" class="seg-btn" data-nav-style="universal">Ikon Universal</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <span class="control-label">Label Teks Navigasi</span>
+              <span class="jalur-a-hint">Target: Tampilkan</span>
+            </div>
+            <label class="switch-row">
+              <span class="switch-label">Tampilkan Label (Beranda, Cari, Riwayat, Profil)</span>
+              <input id="ctrlNavLabels" type="checkbox" class="toggle-input">
+              <span class="toggle-track" aria-hidden="true"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- TAB 5: Umpan Balik Interaksi / Feedback -->
+        <div id="panel-feedback" class="tab-panel" role="tabpanel">
+          <div class="control-group">
+            <div class="control-head">
+              <span class="control-label">Notifikasi Visual</span>
+              <span class="jalur-a-hint">Target: Aktif</span>
+            </div>
+            <label class="switch-row">
+              <span class="switch-label">Aktifkan Toast Saat Klik "Pinjam Buku"</span>
+              <input id="ctrlFeedbackToast" type="checkbox" class="toggle-input">
+              <span class="toggle-track" aria-hidden="true"></span>
+            </label>
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <label for="ctrlFeedbackMicrocopy">Teks UX Microcopy Toast</label>
+              <span class="jalur-a-hint">Isi pesan jelas</span>
+            </div>
+            <input
+              id="ctrlFeedbackMicrocopy"
+              type="text"
+              class="text-input"
+              maxlength="70"
+              value="Berhasil Dipinjam — Ambil di Rak B2"
+              placeholder="Contoh: Berhasil Dipinjam — Ambil di Rak B2"
+            >
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <span class="control-label">Perubahan Status &amp; Stok</span>
+              <span class="jalur-a-hint">Target: Aktif</span>
+            </div>
+            <label class="switch-row">
+              <span class="switch-label">Ubah Tombol "Dipinjam ✓" &amp; Kurangi Stok</span>
+              <input id="ctrlFeedbackBtnState" type="checkbox" class="toggle-input">
+              <span class="toggle-track" aria-hidden="true"></span>
+            </label>
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <span class="control-label">Sinyal Audio Konfirmasi</span>
+              <span class="jalur-a-hint">Opsional/Baik</span>
+            </div>
+            <label class="switch-row">
+              <span class="switch-label">Bunyikan Nada Sukses (Web Audio API)</span>
+              <input id="ctrlFeedbackAudio" type="checkbox" class="toggle-input">
+              <span class="toggle-track" aria-hidden="true"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- TAB 6 (Jalur C): Layar Error State (Stok = 0) -->
+        <div id="panel-error" class="tab-panel jalur-c-only" role="tabpanel">
+          <div class="control-group">
+            <div class="control-head">
+              <label for="ctrlErrorMicrocopy">Pesan UX Microcopy (Stok Buku = 0)</label>
+            </div>
+            <textarea
+              id="ctrlErrorMicrocopy"
+              class="textarea-input"
+              rows="3"
+              maxlength="160"
+              placeholder="Tulis pesan ramah bagi siswa saat buku sedang habis..."
+            ></textarea>
+            <div id="errorJargonBadge" class="diagnostic-pill is-fail mt-xs">
+              Terdeteksi jargon teknis ("Error 404", "Null", "Exception")
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <span class="control-label">Ikon Status Stok Habis</span>
+            </div>
+            <div class="segmented-control full-width" role="group" aria-label="Ikon Error State">
+              <button id="ctrlErrorIconTechnical" type="button" class="seg-btn is-active" data-error-icon="technical">Teknis (Silang Error)</button>
+              <button id="ctrlErrorIconFriendly" type="button" class="seg-btn" data-error-icon="friendly">Ramah (Buku &amp; Info)</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <span class="control-label">Tombol Solusi Alternatif (Anti Dead-End)</span>
+            </div>
+            <p class="helper-note mb-xs">Aktifkan minimal 2 tombol solusi termasuk tombol kembali ke katalog.</p>
+            <label class="switch-row">
+              <span class="switch-label">"Ingatkan Saat Tersedia"</span>
+              <input id="ctrlErrorNotify" type="checkbox" class="toggle-input">
+              <span class="toggle-track" aria-hidden="true"></span>
+            </label>
+            <label class="switch-row mt-xs">
+              <span class="switch-label">"Kembali ke Katalog"</span>
+              <input id="ctrlErrorBack" type="checkbox" class="toggle-input">
+              <span class="toggle-track" aria-hidden="true"></span>
+            </label>
+            <label class="switch-row mt-xs">
+              <span class="switch-label">"Lihat Buku Serupa"</span>
+              <input id="ctrlErrorSimilar" type="checkbox" class="toggle-input">
+              <span class="toggle-track" aria-hidden="true"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- TAB 7 (Jalur C): Dark Mode Aksesibel -->
+        <div id="panel-dark" class="tab-panel jalur-c-only" role="tabpanel">
+          <div class="wcag-card is-fail" id="wcagDarkBadge">
+            <div class="wcag-card-top">
+              <span class="wcag-label">Kontras Dark Mode (Teks vs Kartu)</span>
+            </div>
+            <div class="wcag-card-main">
+              <span id="wcagDarkRatio" class="wcag-ratio">1.89:1</span>
+              <span id="wcagDarkStatus" class="wcag-status-pill is-fail">GAGAL (&lt; 4.5:1)</span>
+            </div>
+            <div id="darkGlareBadge" class="wcag-sub-row">
+              Elevasi &amp; Bebas Silau: <strong>GAGAL</strong> — Latar dan kartu menyatu (#000000)
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <label for="ctrlDarkBgHex">Warna Latar Gelap (Canvas)</label>
+            </div>
+            <div class="color-input-row">
+              <input id="ctrlDarkBg" type="color" value="#000000" aria-label="Pilih warna latar gelap">
+              <input id="ctrlDarkBgHex" type="text" class="hex-input" value="#000000" maxlength="7" aria-label="Kode HEX latar gelap">
+            </div>
+            <div class="swatch-row" data-target="darkBg">
+              <button type="button" class="swatch-btn" data-color="#000000" style="background:#000000" title="Hitam Pekat — Rusak (#000000)"></button>
+              <button type="button" class="swatch-btn" data-color="#0F172A" style="background:#0F172A" title="Slate 900 (#0F172A)"></button>
+              <button type="button" class="swatch-btn" data-color="#111827" style="background:#111827" title="Gray 900 (#111827)"></button>
+              <button type="button" class="swatch-btn" data-color="#18181B" style="background:#18181B" title="Zinc 900 (#18181B)"></button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <label for="ctrlDarkCardBgHex">Warna Permukaan Kartu</label>
+            </div>
+            <div class="color-input-row">
+              <input id="ctrlDarkCardBg" type="color" value="#000000" aria-label="Pilih warna permukaan kartu gelap">
+              <input id="ctrlDarkCardBgHex" type="text" class="hex-input" value="#000000" maxlength="7" aria-label="Kode HEX kartu gelap">
+            </div>
+            <div class="swatch-row" data-target="darkCardBg">
+              <button type="button" class="swatch-btn" data-color="#000000" style="background:#000000" title="Hitam Pekat (#000000)"></button>
+              <button type="button" class="swatch-btn" data-color="#1E293B" style="background:#1E293B" title="Slate 800 (#1E293B)"></button>
+              <button type="button" class="swatch-btn" data-color="#1F2937" style="background:#1F2937" title="Gray 800 (#1F2937)"></button>
+              <button type="button" class="swatch-btn" data-color="#27272A" style="background:#27272A" title="Zinc 800 (#27272A)"></button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <label for="ctrlDarkTextHex">Warna Teks Utama (Terang)</label>
+            </div>
+            <div class="color-input-row">
+              <input id="ctrlDarkText" type="color" value="#334155" aria-label="Pilih warna teks terang dark mode">
+              <input id="ctrlDarkTextHex" type="text" class="hex-input" value="#334155" maxlength="7" aria-label="Kode HEX teks dark mode">
+            </div>
+            <div class="swatch-row" data-target="darkTextColor">
+              <button type="button" class="swatch-btn" data-color="#334155" style="background:#334155" title="Gelap Redup — Rusak (#334155)"></button>
+              <button type="button" class="swatch-btn" data-color="#F8FAFC" style="background:#F8FAFC" title="Slate 50 (#F8FAFC)"></button>
+              <button type="button" class="swatch-btn" data-color="#F1F5F9" style="background:#F1F5F9" title="Slate 100 (#F1F5F9)"></button>
+              <button type="button" class="swatch-btn" data-color="#E2E8F0" style="background:#E2E8F0" title="Slate 200 (#E2E8F0)"></button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <label for="ctrlDarkAccentHex">Warna Aksen Dark Mode</label>
+            </div>
+            <div class="color-input-row">
+              <input id="ctrlDarkAccent" type="color" value="#38BDF8" aria-label="Pilih warna aksen dark mode">
+              <input id="ctrlDarkAccentHex" type="text" class="hex-input" value="#38BDF8" maxlength="7" aria-label="Kode HEX aksen dark mode">
+            </div>
+            <div class="swatch-row" data-target="darkAccentColor">
+              <button type="button" class="swatch-btn" data-color="#38BDF8" style="background:#38BDF8" title="Sky 400 (#38BDF8)"></button>
+              <button type="button" class="swatch-btn" data-color="#60A5FA" style="background:#60A5FA" title="Blue 400 (#60A5FA)"></button>
+              <button type="button" class="swatch-btn" data-color="#34D399" style="background:#34D399" title="Emerald 400 (#34D399)"></button>
+              <button type="button" class="swatch-btn" data-color="#A78BFA" style="background:#A78BFA" title="Violet 400 (#A78BFA)"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="inspector-footer">
+        <button id="btnResetBroken" type="button" class="btn-secondary-sm">
+          ↺ Reset ke Kondisi Rusak Awal
+        </button>
+      </div>
+    </section>
+
+    <!-- CENTER PANEL: Live Interactive Phone Mockup ("PerpusGo") -->
+    <section id="stagePanel" class="panel stage-panel" aria-label="Pratinjau Interaktif Ponsel PerpusGo">
+      <div class="stage-toolbar">
+        <div id="phoneScreenTabs" class="segmented-control" role="group" aria-label="Pilih Layar Mockup">
+          <button type="button" class="seg-btn is-active" data-screen="main">Katalog Utama</button>
+          <button type="button" class="seg-btn jalur-c-only" data-screen="error">Stok Habis (0)</button>
+          <button type="button" class="seg-btn jalur-c-only" data-screen="dark">Dark Mode</button>
+        </div>
+
+        <div class="stage-tools-right">
+          <button id="btnGlareToggle" type="button" class="btn-tool" aria-pressed="false" title="Simulasi pantulan cahaya koridor terang">
+            <svg viewBox="0 0 20 20" width="14" height="14" fill="none" aria-hidden="true">
+              <circle cx="10" cy="10" r="3.5" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M10 2.5V4.5M10 15.5V17.5M2.5 10H4.5M15.5 10H17.5M4.7 4.7L6.1 6.1M13.9 13.9L15.3 15.3M15.3 4.7L13.9 6.1M6.1 13.9L4.7 15.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <span>Cahaya Terang</span>
+          </button>
+          <button id="btnResetLoan" type="button" class="btn-tool" title="Kembalikan stok buku dan reset status klik">
+            ↺ Reset Pinjam
+          </button>
+        </div>
+      </div>
+
+      <div class="phone-stage">
+        <div class="phone-frame" id="phoneFrame">
+          <div class="phone-notch" aria-hidden="true"></div>
+          <div class="phone-screen" id="phoneScreen">
+            <!-- Status Bar -->
+            <div class="phone-status-bar" id="phoneStatusBar">
+              <span class="status-time">09:41</span>
+              <div class="status-icons" aria-hidden="true">
+                <svg viewBox="0 0 18 12" width="14" height="10" fill="currentColor">
+                  <rect x="1" y="7" width="2.5" height="4" rx="0.6"/>
+                  <rect x="5" y="5" width="2.5" height="6" rx="0.6"/>
+                  <rect x="9" y="3" width="2.5" height="8" rx="0.6"/>
+                  <rect x="13" y="1" width="2.5" height="10" rx="0.6"/>
+                </svg>
+                <svg viewBox="0 0 22 12" width="18" height="10" fill="none">
+                  <rect x="1" y="1.5" width="17" height="9" rx="2" stroke="currentColor" stroke-width="1.4"/>
+                  <rect x="3" y="3.5" width="11" height="5" rx="0.8" fill="currentColor"/>
+                  <path d="M19.5 4.2V7.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- App Top Bar -->
+            <div class="phone-app-bar" id="phoneAppBar">
+              <div class="app-brand-mini">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+                  <rect width="24" height="24" rx="6" fill="#1D4ED8"/>
+                  <path d="M6.5 7.5H11.5V16.5H6.5V7.5Z" fill="#FFFFFF" fill-opacity="0.9"/>
+                  <path d="M12.5 7.5H17.5V16.5H12.5V7.5Z" fill="#BFDBFE"/>
+                </svg>
+                <span class="app-name">PerpusGo</span>
+              </div>
+              <span class="app-tag" id="phoneScreenTag">Perpustakaan SMK</span>
+            </div>
+
+            <!-- Scrollable Content -->
+            <div class="phone-content" id="phoneContent"></div>
+
+            <!-- In-phone Toast Notification -->
+            <div class="phone-toast" id="phoneToast" role="status" aria-live="polite"></div>
+
+            <!-- Bottom Navigation Bar -->
+            <nav class="phone-bottom-nav" id="phoneBottomNav" aria-label="Navigasi PerpusGo"></nav>
+
+            <!-- Glare Overlay (Pointer-events: none) -->
+            <div class="phone-glare-overlay" id="phoneGlareOverlay" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="stageTelemetry" class="stage-telemetry" aria-live="polite">
+        Siap diuji — klik tombol <strong>"Pinjam Buku"</strong> langsung di layar ponsel.
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: Simulator Validasi UX -->
+    <section id="validatorPanel" class="panel validator-panel" aria-label="Simulator Validasi UX">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Simulator Validasi UX</h2>
+          <p class="panel-desc">Uji rancangan terhadap pengguna virtual</p>
+        </div>
+      </div>
+
+      <div class="validator-body">
+        <!-- Virtual User Persona Stage -->
+        <div id="personaCard" class="persona-card mood-neutral">
+          <div class="persona-top">
+            <div id="personaAvatar" class="persona-avatar" aria-hidden="true"></div>
+            <div class="persona-meta">
+              <div class="persona-name-row">
+                <strong id="personaName">Raka</strong>
+                <span id="personaMood" class="persona-mood-pill">Menunggu Uji</span>
+              </div>
+              <span id="personaRole" class="persona-role">Siswa Kelas X PPLG</span>
+            </div>
+          </div>
+          <div class="persona-bubble">
+            <p id="personaQuote">Klik "Jalankan Simulasi Uji UX" atau pilih skenario di bawah untuk menguji tampilan PerpusGo.</p>
+          </div>
+        </div>
+
+        <!-- Run Simulation CTA -->
+        <button id="btnRunSimulation" type="button" class="btn-run-sim">
+          <svg viewBox="0 0 20 20" width="17" height="17" fill="none" aria-hidden="true">
+            <path d="M6 4.5L15.5 10L6 15.5V4.5Z" fill="currentColor"/>
+          </svg>
+          <span id="btnRunSimLabel">Jalankan Simulasi Uji UX (6 Skenario)</span>
+        </button>
+
+        <!-- Overall Score Summary -->
+        <div id="scoreSummary" class="score-summary">
+          <div class="score-row">
+            <span id="scoreText" class="score-main">0 / 6 LULUS (0%)</span>
+            <span id="scoreSplit" class="score-split"></span>
+          </div>
+          <div class="progress-track">
+            <div id="scoreProgressFill" class="progress-fill is-fail" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Jalur B -> Jalur C Upgrade Banner (when 6/6 achieved) -->
+        <div id="upgradeBannerB" class="upgrade-banner is-hidden" aria-live="polite">
+          <div class="upgrade-banner-text">
+            <strong>🎉 6/6 Skenario Utama LULUS!</strong>
+            <span>Ingin tantangan ekstra &amp; nilai tambah?</span>
+          </div>
+          <button id="btnUpgradeToCFromPanel" type="button" class="btn-upgrade-panel">
+            Lanjut ke Jalur C (Pengayaan)
+          </button>
+        </div>
+
+        <!-- Usability Test Table -->
+        <div class="table-section-head">
+          <span>Usability Test Table</span>
+          <span class="table-hint">Klik baris untuk fokus perbaikan</span>
+        </div>
+        <div id="scenarioList" class="scenario-list" role="list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Panduan Cepat -->
+  <div id="modalTutorial" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="tutorialTitle">Panduan Cepat UXLab: PerpusGo UI Fixer</h2>
+        <button type="button" class="modal-close" data-close-modal="modalTutorial" aria-label="Tutup Panduan">✕</button>
+      </div>
+      <div class="modal-body">
+        <ol class="guide-steps">
+          <li>
+            <strong>Identitas &amp; Jalur Terkunci:</strong>
+            Identitas kelompok dan pilihan jalur dikunci di layar awal agar praktikum berlangsung jujur. Siswa <strong>Jalur B</strong> dapat melanjutkan satu arah ke <strong>Jalur C</strong> bila selesai lebih cepat.
+          </li>
+          <li>
+            <strong>Inspeksi &amp; Perbaiki 5 Kategori di Panel Kiri:</strong>
+            Atur Warna &amp; Kontras (WCAG), Tipografi &amp; Hierarki, Ukuran &amp; Jarak Tombol, Rasio Sampul &amp; Navigasi, serta Umpan Balik (Toast &amp; Status Tombol).
+          </li>
+          <li>
+            <strong>Uji Langsung di Mockup Ponsel (Panel Tengah):</strong>
+            Klik tombol <em>"Pinjam Buku"</em>, <em>"Batal"</em>, tab navigasi bawah, dan aktifkan toggle <em>"Cahaya Terang"</em> untuk menguji keterbacaan di koridor sekolah.
+          </li>
+          <li>
+            <strong>Jalankan Validasi &amp; Unduh Bukti PNG (Panel Kanan):</strong>
+            Klik <em>"Jalankan Simulasi Uji UX"</em> hingga skor mencapai <strong>6/6 LULUS</strong> (atau <strong>9/9</strong> pada Jalur C), lalu klik <em>"Unduh Bukti PNG"</em> untuk dikumpulkan ke LMS.
+          </li>
+        </ol>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-primary-header" data-close-modal="modalTutorial">Mengerti, Mulai Praktik</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Kartu Referensi Prinsip UI -->
+  <div id="modalReference" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="referenceTitle" hidden>
+    <div class="modal-dialog modal-wide">
+      <div class="modal-header">
+        <h2 id="referenceTitle">Kartu Referensi Prinsip UI/UX (Standar PerpusGo)</h2>
+        <button type="button" class="modal-close" data-close-modal="modalReference" aria-label="Tutup Kartu Referensi">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="ref-grid">
+          <div class="ref-card">
+            <h3>1. Kontras Warna (WCAG 2.1 AA)</h3>
+            <p>Teks normal wajib memiliki rasio kontras minimal <strong>4.5:1</strong> terhadap latar kartu, dan tombol aksi utama minimal <strong>4.5:1</strong> untuk teks putih di atas warna aksen.</p>
+          </div>
+          <div class="ref-card">
+            <h3>2. Tipografi &amp; Hierarki Visual</h3>
+            <p>Gunakan font <strong>Sans-Serif</strong> yang mudah dibaca di layar. Judul buku berukuran <strong>20–24px (Bold)</strong> dan lebih besar dari teks deskripsi <strong>13–16px</strong>.</p>
+          </div>
+          <div class="ref-card">
+            <h3>3. Target Sentuh &amp; Hierarki Tombol</h3>
+            <p>Tinggi area sentuh tombol minimal <strong>44px</strong> dengan jarak antar tombol minimal <strong>8px</strong>. Tombol sekunder (<em>Batal</em>) wajib bergaya <strong>Outlined/Ghost</strong>.</p>
+          </div>
+          <div class="ref-card">
+            <h3>4. Pengelolaan Aset &amp; Navigasi</h3>
+            <p>Sampul buku wajib proporsional <strong>rasio 2:3</strong> (tidak gepeng), lencana status kontras (Hijau/Merah), ikon navigasi universal + label teks aktif.</p>
+          </div>
+          <div class="ref-card">
+            <h3>5. Umpan Balik Sistem (Feedback)</h3>
+            <p>Setiap aksi klik harus memberi respons instan: <strong>Notifikasi Toast</strong> informatif, <strong>perubahan status tombol &amp; stok</strong>, dan sinyal audio halus.</p>
+          </div>
+          <div class="ref-card">
+            <h3>6. Jalur C: Error State &amp; Dark Mode</h3>
+            <p>Saat stok 0, hindari jargon teknis (404/Null), berikan minimal 2 tombol solusi (termasuk <em>Kembali</em>). Untuk Dark Mode, pakai latar gelap lembut (bukan kontras silau ekstrem) dengan rasio teks <strong>≥ 4.5:1</strong>.</p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-primary-header" data-close-modal="modalReference">Tutup Referensi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Start Gate Overlay (Session Lock) -->
+  <div id="startGateOverlay" class="modal-backdrop start-gate-backdrop" role="dialog" aria-modal="true" aria-labelledby="startGateTitle">
+    <div class="start-gate-card">
+      <div class="start-gate-header">
+        <span id="startGateLogo" class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="42" height="42" fill="none">
+            <rect width="36" height="36" rx="9" fill="#4338CA"/>
+            <path d="M9 10.5C9 9.67 9.67 9 10.5 9H16.5C17.33 9 18 9.67 18 10.5V26.5C18 25.67 17.33 25 16.5 25H10.5C9.67 25 9 25.67 9 26.5V10.5Z" fill="#EEF2FF"/>
+            <path d="M27 10.5C27 9.67 26.33 9 25.5 9H19.5C18.67 9 18 9.67 18 10.5V26.5C18 25.67 18.67 25 19.5 25H25.5C26.33 25 27 25.67 27 26.5V10.5Z" fill="#C7D2FE"/>
+            <circle cx="26.5" cy="25.5" r="5.5" fill="#10B981" stroke="#4338CA" stroke-width="1.5"/>
+            <path d="M24.3 25.5L25.8 27L28.7 24" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <div>
+          <h1 id="startGateTitle" class="start-gate-title">UXLab: PerpusGo UI Fixer</h1>
+          <p class="start-gate-subtitle">Isi identitas kelompok dan pilih jalur praktikum sebelum memulai. Pilihan jalur akan dikunci selama sesi berlangsung.</p>
+        </div>
+      </div>
+
+      <div class="start-gate-section">
+        <label for="startGroupInput" class="start-gate-label">1. Nama / Nomor Kelompok</label>
+        <input
+          id="startGroupInput"
+          type="text"
+          class="text-input start-gate-input"
+          maxlength="40"
+          placeholder="Contoh: Kelompok 03 / Raka &amp; Dina"
+          autocomplete="off"
+        >
+      </div>
+
+      <div class="start-gate-section">
+        <span class="start-gate-label">2. Pilih Jalur Praktikum (Sesuai LKPD / Arahan Guru)</span>
+        <div class="track-choice-grid" role="group" aria-label="Pilihan Jalur Praktikum">
+          <button type="button" class="track-choice-card" data-start-track="A">
+            <span class="track-choice-badge is-a">Jalur A</span>
+            <strong>Pendampingan</strong>
+            <span>Dilengkapi petunjuk target nilai di tiap kontrol &amp; Kartu Referensi Prinsip UI.</span>
+          </button>
+          <button type="button" class="track-choice-card" data-start-track="B">
+            <span class="track-choice-badge is-b">Jalur B</span>
+            <strong>Reguler</strong>
+            <span>Mengerjakan 6 skenario utama mandiri. Dapat lanjut satu arah ke Jalur C untuk nilai tambah.</span>
+          </button>
+          <button type="button" class="track-choice-card" data-start-track="C">
+            <span class="track-choice-badge is-c">Jalur C</span>
+            <strong>Pengayaan</strong>
+            <span>6 skenario utama + layar Error State &amp; Dark Mode (total 9 skenario, nilai tambah).</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="startGateError" class="start-gate-error is-hidden" role="alert"></div>
+
+      <button id="btnStartSession" type="button" class="btn-start-session">
+        🔒 Kunci Jalur &amp; Mulai Praktikum
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal: Konfirmasi Naik Jalur B -> C (Satu Arah) -->
+  <div id="modalUpgradeConfirm" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="upgradeConfirmTitle" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="upgradeConfirmTitle">Lanjut ke Jalur C (Pengayaan)?</h2>
+        <button type="button" class="modal-close" data-close-modal="modalUpgradeConfirm" aria-label="Tutup Konfirmasi">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-copy">
+          Semua perbaikan 5 kategori utama yang sudah Anda kerjakan tetap tersimpan! Anda akan membuka 2 layar tambahan (<strong>Error State Stok = 0</strong> dan <strong>Dark Mode Aksesibel</strong>) serta <strong>Skenario 7–9</strong> untuk nilai tambah.
+        </p>
+        <p class="modal-copy-warn">
+          <strong>Catatan:</strong> Kenaikan dari <strong>Jalur B → Jalur C</strong> bersifat <strong>satu arah</strong> dan tidak dapat kembali ke Jalur A atau B.
+        </p>
+      </div>
+      <div class="modal-footer modal-footer-gap">
+        <button type="button" class="btn-header" data-close-modal="modalUpgradeConfirm">Batal</button>
+        <button id="btnConfirmUpgradeC" type="button" class="btn-primary-header">Ya, Lanjut ke Jalur C</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: PIN Mode Guru (Tersembunyi) -->
+  <div id="modalTeacherPin" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="teacherPinTitle" hidden>
+    <div class="modal-dialog modal-pin">
+      <div class="modal-header">
+        <h2 id="teacherPinTitle">Akses Khusus Guru</h2>
+        <button type="button" class="modal-close" data-close-modal="modalTeacherPin" aria-label="Tutup Akses Guru">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-copy">Masukkan PIN Guru untuk membuka menu demonstrasi kelas (<em>Mode Guru</em>) atau mereset sesi PC untuk kelompok berikutnya.</p>
+        <label for="teacherPinInput" class="sr-only">PIN Guru</label>
+        <input
+          id="teacherPinInput"
+          type="password"
+          class="text-input"
+          placeholder="Masukkan PIN Guru"
+          autocomplete="off"
+        >
+        <div id="teacherPinError" class="start-gate-error is-hidden mt-xs" role="alert"></div>
+      </div>
+      <div class="modal-footer modal-footer-gap">
+        <button id="btnPinResetSession" type="button" class="btn-header">🔄 Reset Sesi PC</button>
+        <button id="btnPinEnterTeacher" type="button" class="btn-primary-header">Aktifkan Mode Guru</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global UXLab Status Toast -->
+  <div id="uxlabToast" class="uxlab-toast" role="status" aria-live="polite"></div>
+</body>
+</html>
