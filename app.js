@@ -169,8 +169,17 @@
     teacherUnlocked: false,
     selectedStartTrack: null,
     logoClickCount: 0,
-    logoClickTimer: null
+    logoClickTimer: null,
+    activeMateriIndex: 0
   };
+
+  const MATERI_PANEL_IDS = [
+    'materi-intro',
+    'materi-color-typo',
+    'materi-touch',
+    'materi-assets',
+    'materi-feedback-ux'
+  ];
 
   /* ========================================================================
      2. DOM References
@@ -181,8 +190,10 @@
     groupNameInput: document.getElementById('groupNameInput'),
     trackSelector: document.getElementById('trackSelector'),
     lockedTrackBadge: document.getElementById('lockedTrackBadge'),
+    btnChangeTrack: document.getElementById('btnChangeTrack'),
     btnUpgradeToC: document.getElementById('btnUpgradeToC'),
     headerScoreBadge: document.getElementById('headerScoreBadge'),
+    btnMateri: document.getElementById('btnMateri'),
     btnTutorial: document.getElementById('btnTutorial'),
     btnReference: document.getElementById('btnReference'),
     btnQuickRefFromA: document.getElementById('btnQuickRefFromA'),
@@ -299,6 +310,8 @@
     btnStartSession: document.getElementById('btnStartSession'),
     modalUpgradeConfirm: document.getElementById('modalUpgradeConfirm'),
     btnConfirmUpgradeC: document.getElementById('btnConfirmUpgradeC'),
+    modalChangeTrackConfirm: document.getElementById('modalChangeTrackConfirm'),
+    btnConfirmChangeTrack: document.getElementById('btnConfirmChangeTrack'),
     modalTeacherPin: document.getElementById('modalTeacherPin'),
     teacherPinInput: document.getElementById('teacherPinInput'),
     teacherPinError: document.getElementById('teacherPinError'),
@@ -306,6 +319,12 @@
     btnPinResetSession: document.getElementById('btnPinResetSession'),
 
     // Modals & Global Toast
+    modalMateri: document.getElementById('modalMateri'),
+    materiTabs: document.getElementById('materiTabs'),
+    materiBody: document.getElementById('materiBody'),
+    btnMateriPrev: document.getElementById('btnMateriPrev'),
+    btnMateriNext: document.getElementById('btnMateriNext'),
+    materiStepIndicator: document.getElementById('materiStepIndicator'),
     modalTutorial: document.getElementById('modalTutorial'),
     modalReference: document.getElementById('modalReference'),
     uxlabToast: document.getElementById('uxlabToast')
@@ -2070,6 +2089,37 @@
     modalEl.hidden = true;
   }
 
+  function setMateriTab(index) {
+    const clamped = Math.max(0, Math.min(MATERI_PANEL_IDS.length - 1, Number(index) || 0));
+    uiState.activeMateriIndex = clamped;
+    const targetPanelId = MATERI_PANEL_IDS[clamped];
+
+    if (el.materiTabs) {
+      el.materiTabs.querySelectorAll('.tab-btn[data-materi-index]').forEach((btn) => {
+        const isMatch = Number(btn.dataset.materiIndex) === clamped;
+        btn.classList.toggle('is-active', isMatch);
+        btn.setAttribute('aria-selected', String(isMatch));
+      });
+    }
+
+    if (el.materiBody) {
+      el.materiBody.querySelectorAll('.materi-panel').forEach((panel) => {
+        panel.classList.toggle('is-active', panel.id === targetPanelId);
+      });
+      el.materiBody.scrollTop = 0;
+    }
+
+    if (el.materiStepIndicator) {
+      el.materiStepIndicator.textContent = `Topik ${clamped + 1} dari ${MATERI_PANEL_IDS.length}`;
+    }
+    if (el.btnMateriPrev) {
+      el.btnMateriPrev.disabled = clamped === 0;
+    }
+    if (el.btnMateriNext) {
+      el.btnMateriNext.disabled = clamped === MATERI_PANEL_IDS.length - 1;
+    }
+  }
+
   function saveCurrentSession() {
     if (!uiState.sessionLocked) return;
     safeStorageSet({
@@ -2173,7 +2223,13 @@
     showGlobalToast(fromUrl ? 'Mode Guru aktif (Demo Kelas)' : 'Mode Guru aktif');
   }
 
-  function resetStudentSession() {
+  function resetStudentSession(options = {}) {
+    const {
+      preserveGroupName = false,
+      toastMessage = 'Sesi PC direset — siap untuk kelompok berikutnya'
+    } = options;
+    const prevGroupName = uiState.groupName || el.groupNameInput.value.trim();
+
     safeStorageRemove();
     cancelSimulation();
     appState = { ...BROKEN_STATE };
@@ -2190,20 +2246,21 @@
 
     el.groupNameInput.value = '';
     el.groupNameInput.readOnly = true;
-    el.startGroupInput.value = '';
+    el.startGroupInput.value = preserveGroupName ? prevGroupName : '';
     el.startGateError.classList.add('is-hidden');
     el.startGateOverlay.querySelectorAll('.track-choice-card').forEach((card) => {
       card.classList.remove('is-selected');
     });
 
     closeModal(el.modalTeacherPin);
+    closeModal(el.modalChangeTrackConfirm);
     el.teacherMenu.classList.remove('is-open');
     el.btnTeacherMode.setAttribute('aria-expanded', 'false');
     el.startGateOverlay.hidden = false;
 
     resetLoanSimulation();
     setInspectorTab('color');
-    showGlobalToast('Sesi PC direset — siap untuk kelompok berikutnya');
+    showGlobalToast(toastMessage);
     setTimeout(() => el.startGroupInput.focus(), 40);
   }
 
@@ -2296,6 +2353,17 @@
         e.preventDefault();
         startStudentSession();
       }
+    });
+
+    // Change Track (Return to Start Gate)
+    el.btnChangeTrack.addEventListener('click', () => {
+      openModal(el.modalChangeTrackConfirm);
+    });
+    el.btnConfirmChangeTrack.addEventListener('click', () => {
+      resetStudentSession({
+        preserveGroupName: true,
+        toastMessage: 'Kembali ke halaman pemilihan jalur — progres direset'
+      });
     });
 
     // One-Way Upgrade B -> C
@@ -2637,6 +2705,22 @@
     el.btnExportPng.addEventListener('click', exportReportPNG);
 
     // Modals (Referensi UI guarded for Jalur A or Teacher Mode only)
+    el.btnMateri.addEventListener('click', () => {
+      setMateriTab(uiState.activeMateriIndex);
+      openModal(el.modalMateri);
+    });
+    el.materiTabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('.tab-btn[data-materi-index]');
+      if (!btn) return;
+      setMateriTab(Number(btn.dataset.materiIndex));
+    });
+    el.btnMateriPrev.addEventListener('click', () => {
+      setMateriTab(uiState.activeMateriIndex - 1);
+    });
+    el.btnMateriNext.addEventListener('click', () => {
+      setMateriTab(uiState.activeMateriIndex + 1);
+    });
+
     el.btnTutorial.addEventListener('click', () => openModal(el.modalTutorial));
     el.btnReference.addEventListener('click', () => {
       if (uiState.track === 'A' || uiState.teacherUnlocked) {
@@ -2660,9 +2744,11 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        closeModal(el.modalMateri);
         closeModal(el.modalTutorial);
         closeModal(el.modalReference);
         closeModal(el.modalUpgradeConfirm);
+        closeModal(el.modalChangeTrackConfirm);
         closeModal(el.modalTeacherPin);
         el.teacherMenu.classList.remove('is-open');
       }

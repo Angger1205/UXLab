@@ -48,6 +48,7 @@
       </div>
       <div class="student-only student-track-wrap">
         <div id="lockedTrackBadge" class="locked-track-badge is-track-b">🔒 Jalur B (Reguler)</div>
+        <button id="btnChangeTrack" type="button" class="btn-change-track" title="Kembali ke halaman pemilihan jalur (progres direset)">↺ Pilih Jalur</button>
         <button id="btnUpgradeToC" type="button" class="btn-upgrade-c is-hidden" title="Selesai lebih cepat? Lanjut ke Jalur C untuk nilai tambah">↑ Lanjut Jalur C</button>
       </div>
       <div id="headerScoreBadge" class="score-pill is-fail" aria-live="polite">
@@ -56,6 +57,14 @@
     </div>
 
     <div class="header-actions">
+      <button id="btnMateri" type="button" class="btn-header" title="Materi Pembelajaran Desain UI, Aset Digital &amp; Validasi UX">
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true">
+          <path d="M2.8 4.8C2.8 4.1 3.4 3.5 4.1 3.5H8.5C9.3 3.5 10 4.2 10 5V16C10 15.2 9.3 14.7 8.5 14.7H4.1C3.4 14.7 2.8 14.1 2.8 13.4V4.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M17.2 4.8C17.2 4.1 16.6 3.5 15.9 3.5H11.5C10.7 3.5 10 4.2 10 5V16C10 15.2 10.7 14.7 11.5 14.7H15.9C16.6 14.7 17.2 14.1 17.2 13.4V4.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+        </svg>
+        <span>Materi</span>
+      </button>
+
       <button id="btnTutorial" type="button" class="btn-header" title="Panduan Cepat Penggunaan">
         <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true">
           <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.7"/>
@@ -799,6 +808,261 @@
     </div>
   </div>
 
+  <!-- Modal: Materi Pembelajaran -->
+  <div id="modalMateri" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="materiTitle" hidden>
+    <div class="modal-dialog modal-materi">
+      <div class="modal-header">
+        <div class="materi-header-meta">
+          <h2 id="materiTitle">Materi Pembelajaran — Dasar-Dasar PPLG</h2>
+          <span class="materi-badge">Desain UI, Pengelolaan Aset Digital &amp; Validasi UX</span>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="modalMateri" aria-label="Tutup Materi">✕</button>
+      </div>
+
+      <div id="materiTabs" class="materi-tabs" role="tablist" aria-label="Topik Materi Pembelajaran">
+        <button type="button" class="tab-btn is-active" data-materi-index="0" role="tab" aria-selected="true">1. Pengantar UI/UX</button>
+        <button type="button" class="tab-btn" data-materi-index="1" role="tab" aria-selected="false">2. Warna &amp; Tipografi</button>
+        <button type="button" class="tab-btn" data-materi-index="2" role="tab" aria-selected="false">3. Tombol &amp; Ergonomi</button>
+        <button type="button" class="tab-btn" data-materi-index="3" role="tab" aria-selected="false">4. Aset &amp; Navigasi</button>
+        <button type="button" class="tab-btn" data-materi-index="4" role="tab" aria-selected="false">5. Feedback &amp; Validasi</button>
+      </div>
+
+      <div class="modal-body" id="materiBody">
+        <!-- Topik 1: Pengantar UI/UX -->
+        <article id="materi-intro" class="materi-panel is-active" role="tabpanel">
+          <div class="materi-section">
+            <h3>Memahami Perbedaan UI dan UX</h3>
+            <p class="materi-lead">
+              Dalam pengembangan perangkat lunak (PPLG), tampilan aplikasi bukan sekadar hiasan. Antarmuka yang indah tetapi membingungkan tetap membuat pengguna gagal menyelesaikan tujuannya.
+            </p>
+            <div class="materi-grid-2">
+              <div class="materi-card">
+                <h4>UI — User Interface (Wajah Aplikasi)</h4>
+                <p>Segala elemen visual yang dilihat dan disentuh pengguna secara langsung: <strong>warna, font, ikon, tombol, spasi, dan tata letak kartu</strong>.</p>
+                <div class="materi-mini-note">Contoh di PerpusGo: warna teks judul buku, ukuran tombol <em>Pinjam Buku</em>, dan bentuk ikon navigasi bawah.</div>
+              </div>
+              <div class="materi-card">
+                <h4>UX — User Experience (Pengalaman Pengguna)</h4>
+                <p>Bagaimana perasaan, kecepatan, dan kemudahan pengguna saat memakai aplikasi dari awal hingga akhir transaksi.</p>
+                <div class="materi-mini-note">Contoh di PerpusGo: apakah siswa bisa membaca judul di koridor terang dan merasa yakin buku sudah berhasil dipinjam.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="materi-section">
+            <h3>Dampak Desain UI/UX yang Buruk</h3>
+            <ul class="materi-list">
+              <li><strong>Beban Kognitif Tinggi:</strong> Ikon abstrak tanpa label atau hirarki font terbalik memaksa pengguna menebak-nebak fungsi menu.</li>
+              <li><strong>Salah Tekan (<em>Error Rate</em>):</strong> Tombol kecil dan berimpitan membuat ibu jari mudah menekan tombol yang salah (misal menekan <em>Batal</em> saat ingin meminjam).</li>
+              <li><strong>Frustration Clicks:</strong> Ketika tombol diklik namun layar diam tanpa umpan balik, pengguna mengira aplikasi macet dan menekan berkali-kali.</li>
+            </ul>
+            <div class="materi-callout">
+              <strong>Alur Kerja Perbaikan di UXLab:</strong> Audit Cacat UI/Aset (Panel Kiri) → Uji Interaksi di Ponsel (Panel Tengah) → Validasi Skenario Pengguna Virtual (Panel Kanan).
+            </div>
+          </div>
+        </article>
+
+        <!-- Topik 2: Warna & Tipografi -->
+        <article id="materi-color-typo" class="materi-panel" role="tabpanel">
+          <div class="materi-section">
+            <h3>1. Kontras Warna &amp; Standar WCAG 2.1</h3>
+            <p class="materi-lead">
+              <em>Web Content Accessibility Guidelines (WCAG) 2.1</em> mengukur tingkat keterbacaan teks terhadap latar belakang menggunakan rumus <strong>Relative Luminance</strong> (rasio <code>1:1</code> hingga <code>21:1</code>).
+            </p>
+            <div class="materi-grid-2">
+              <div class="materi-card">
+                <h4>Tingkat Standar Kontras</h4>
+                <ul class="materi-list">
+                  <li><strong>Level AA (Teks Normal):</strong> Minimal <strong>4.5:1</strong> — standar wajib agar teks tetap terbaca di ruang terang atau layar ponsel biasa.</li>
+                  <li><strong>Level AA (Elemen UI/Teks Besar):</strong> Minimal <strong>3.0:1</strong> terhadap latar di sekitarnya.</li>
+                  <li><strong>Level AAA:</strong> Minimal <strong>7.0:1</strong> untuk keterbacaan maksimal.</li>
+                </ul>
+              </div>
+              <div class="materi-card">
+                <h4>Simulasi Visual Kontras</h4>
+                <div class="materi-compare">
+                  <div class="compare-box is-bad">
+                    <span class="compare-tag">✕ Kurang Baik (1.48:1)</span>
+                    <div class="demo-contrast-bad">Judul Buku Pucat</div>
+                    <small>Teks #CBD5E1 di latar putih hilang saat terkena cahaya.</small>
+                  </div>
+                  <div class="compare-box is-good">
+                    <span class="compare-tag">✓ Disarankan (14.6:1)</span>
+                    <div class="demo-contrast-good">Judul Buku Jelas</div>
+                    <small>Teks gelap #1E293B tajam dan nyaman dibaca.</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="materi-section">
+            <h3>2. Tipografi &amp; Hierarki Visual</h3>
+            <p class="materi-lead">
+              <strong>Tipografi</strong> mengatur cara huruf ditampilkan. Pada layar digital berukuran kecil, keterbacaan (<em>legibility</em>) jauh lebih utama daripada gaya artistik.
+            </p>
+            <div class="materi-compare">
+              <div class="compare-box is-bad">
+                <span class="compare-tag">✕ Hierarki Terbalik &amp; Kursif</span>
+                <div class="demo-typo-bad-title">Desain UI &amp; Aset Digital</div>
+                <div class="demo-typo-bad-body">Deskripsi buku justru tampil jauh lebih besar dan tebal daripada judulnya.</div>
+              </div>
+              <div class="compare-box is-good">
+                <span class="compare-tag">✓ Sans-Serif &amp; Hierarki Jelas</span>
+                <div class="demo-typo-good-title">Desain UI &amp; Aset Digital</div>
+                <div class="demo-typo-good-body">Judul dominan (tebal &amp; lebih besar), teks deskripsi bersih berukuran nyaman untuk dibaca cepat.</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Topik 3: Tombol & Ergonomi -->
+        <article id="materi-touch" class="materi-panel" role="tabpanel">
+          <div class="materi-section">
+            <h3>1. Hukum Fitts (<em>Fitts's Law</em>) &amp; Target Sentuh</h3>
+            <p class="materi-lead">
+              <strong>Hukum Fitts</strong> menyatakan bahwa semakin kecil suatu target dan semakin sempit jaraknya, semakin lama dan besar risiko kesalahan saat pengguna menyentuhnya—terutama saat memakai ponsel dengan <strong>satu tangan (ibu jari)</strong>.
+            </p>
+            <div class="materi-grid-2">
+              <div class="materi-card">
+                <h4>Pedoman Ergonomi Sentuh</h4>
+                <ul class="materi-list">
+                  <li><strong>Tinggi Target Sentuh:</strong> Pada antarmuka mobile (pedoman Apple HIG &amp; Material), tinggi tombol minimal adalah <strong>44px</strong> agar ujung jari pas menekan area tombol.</li>
+                  <li><strong>Jarak Pemisah (<em>Gap</em>):</strong> Beri jarak minimal <strong>8px</strong> antar tombol bersebelahan supaya ibu jari tidak sengaja menekan dua aksi sekaligus.</li>
+                </ul>
+              </div>
+              <div class="materi-card">
+                <h4>Hierarki Tombol (Cegah Salah Aksi)</h4>
+                <p>Bedakan bobot visual antara aksi utama yang diinginkan (<em>Primary</em>) dan aksi pembatalan (<em>Secondary</em>) agar pengguna tidak tertukar.</p>
+                <div class="materi-mini-note"><strong>Primary Solid:</strong> Warna penuh &amp; kontras tinggi.<br><strong>Secondary Outlined/Ghost:</strong> Latar transparan/netral dengan garis tepi.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="materi-section">
+            <h3>Perbandingan Tombol Aksi</h3>
+            <div class="materi-compare">
+              <div class="compare-box is-bad">
+                <span class="compare-tag">✕ Kecil, Rapat &amp; Kembar</span>
+                <div class="demo-btn-row" style="gap:2px;">
+                  <span class="demo-btn-same-sm">Pinjam</span>
+                  <span class="demo-btn-same-sm">Batal</span>
+                </div>
+                <small>Sulit ditekan satu tangan dan rawan salah klik "Batal".</small>
+              </div>
+              <div class="compare-box is-good">
+                <span class="compare-tag">✓ Nyaman &amp; Berhierarki</span>
+                <div class="demo-btn-row" style="gap:10px;">
+                  <span class="demo-btn-primary-lg">Pinjam Buku</span>
+                  <span class="demo-btn-secondary-lg">Batal</span>
+                </div>
+                <small>Area sentuh lega (≥44px), jarak aman, dan aksi utama menonjol.</small>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Topik 4: Aset & Navigasi -->
+        <article id="materi-assets" class="materi-panel" role="tabpanel">
+          <div class="materi-section">
+            <h3>1. Pengelolaan Aset Grafis &amp; Rasio Aspek</h3>
+            <p class="materi-lead">
+              Aset gambar (foto sampul buku, poster, thumbnail) wajib menjaga <strong>rasio aspek asli</strong>. Menarik gambar secara paksa (<em>stretched</em>) merusak proporsi dan membuat aplikasi terlihat tidak profesional.
+            </p>
+            <div class="materi-grid-2">
+              <div class="materi-card">
+                <h4>Proporsional 2:3 vs Gepeng</h4>
+                <ul class="materi-list">
+                  <li>Sampul buku cetak dan digital umumnya memakai rasio potret <strong>2:3</strong>.</li>
+                  <li>Di CSS, gunakan <code>aspect-ratio: 2 / 3</code> dipadukan dengan <code>object-fit: cover</code> (atau SVG <code>preserveAspectRatio="xMidYMid slice"</code>) agar gambar tidak pernah terdistorsi.</li>
+                </ul>
+              </div>
+              <div class="materi-card">
+                <h4>Lencana Status &amp; Semiotika Warna</h4>
+                <p>Pengguna harus langsung membedakan status item dalam sekejap tanpa membaca paragraf panjang.</p>
+                <div class="demo-badge-row">
+                  <span class="demo-status-ok">● Tersedia</span>
+                  <span class="demo-status-no">● Dipinjam</span>
+                </div>
+                <small>Gabungkan warna kontras + ikon titik + teks singkat (ramah buta warna).</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="materi-section">
+            <h3>2. Ikon Navigasi Universal &amp; Label Teks</h3>
+            <div class="materi-compare">
+              <div class="compare-box is-bad">
+                <span class="compare-tag">✕ Ikon Abstrak Tanpa Label</span>
+                <div class="demo-nav-row">
+                  <span>○</span><span>△</span><span>□</span><span>☆</span>
+                </div>
+                <small>Pengguna harus menebak arti simbol geometris yang tidak standar.</small>
+              </div>
+              <div class="compare-box is-good">
+                <span class="compare-tag">✓ Ikon Universal + Label Teks</span>
+                <div class="demo-nav-row is-clear">
+                  <div><span>🏠</span><small>Beranda</small></div>
+                  <div><span>🔍</span><small>Cari</small></div>
+                  <div><span>🕒</span><small>Riwayat</small></div>
+                  <div><span>👤</span><small>Profil</small></div>
+                </div>
+                <small>Familiar secara global dan bebas ambigu berkat label di bawah ikon.</small>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Topik 5: Feedback, Validasi UX & Pengayaan -->
+        <article id="materi-feedback-ux" class="materi-panel" role="tabpanel">
+          <div class="materi-section">
+            <h3>1. Visibility of System Status (Umpan Balik Interaksi)</h3>
+            <p class="materi-lead">
+              Salah satu prinsip utama <em>10 Usability Heuristics</em> (Jakob Nielsen) adalah sistem harus selalu memberi tahu pengguna apa yang sedang terjadi melalui respons yang cepat dan jelas:
+            </p>
+            <div class="materi-grid-2">
+              <div class="materi-card">
+                <h4>3 Lapisan Feedback Efektif</h4>
+                <ul class="materi-list">
+                  <li><strong>Notifikasi Visual (Toast) &amp; Microcopy:</strong> Pesan ringkas yang informatif, misal: <em>"Berhasil Dipinjam — Ambil di Rak B2"</em>.</li>
+                  <li><strong>Perubahan Status &amp; Pencegahan Klik Ganda:</strong> Tombol berubah menjadi <em>"Dipinjam ✓"</em> dan stok otomatis berkurang.</li>
+                  <li><strong>Umpan Balik Audio Halus:</strong> Sinyal suara singkat sebagai konfirmasi tambahan.</li>
+                </ul>
+              </div>
+              <div class="materi-card">
+                <h4>2. Validasi UX (<em>Usability Testing</em>)</h4>
+                <p>Desain baru dianggap layak setelah diuji terhadap skenario nyata pengguna (siswa di koridor terang, penggunaan satu tangan, hingga pustakawan yang mengecek riwayat) untuk menemukan celah sebelum rilis.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="materi-section">
+            <h3>3. Konsep Pengayaan: Error State &amp; Dark Mode Aksesibel</h3>
+            <div class="materi-grid-2">
+              <div class="materi-card">
+                <h4>Error State Ramah (Anti Dead-End)</h4>
+                <p>Saat stok habis atau terjadi kendala, <strong>hindari jargon teknis</strong> seperti <code>Error 404</code> atau <code>NullPointerException</code>. Gunakan bahasa ramah, ikon bersahabat, dan sediakan minimal 2 tombol solusi (misal pengingat stok &amp; tombol kembali) agar pengguna tidak menemui jalan buntu.</p>
+              </div>
+              <div class="materi-card">
+                <h4>Dark Mode Nyaman di Mata</h4>
+                <p>Hindari menempelkan teks putih murni <code>#FFFFFF</code> di atas hitam pekat <code>#000000</code> karena memicu efek silau (<em>halation</em>). Gunakan latar gelap lembut (misal <code>#0F172A</code>), permukaan kartu sedikit lebih terang (<code>#1E293B</code>) untuk elevasi, serta teks terang dengan rasio kontras tetap <strong>≥ 4.5:1</strong>.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="modal-footer materi-footer">
+        <div class="materi-pager">
+          <button id="btnMateriPrev" type="button" class="btn-header" disabled>← Sebelumnya</button>
+          <span id="materiStepIndicator" class="materi-step-indicator">Topik 1 dari 5</span>
+          <button id="btnMateriNext" type="button" class="btn-header">Berikutnya →</button>
+        </div>
+        <button type="button" class="btn-primary-header" data-close-modal="modalMateri">Tutup Materi</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Start Gate Overlay (Session Lock) -->
   <div id="startGateOverlay" class="modal-backdrop start-gate-backdrop" role="dialog" aria-modal="true" aria-labelledby="startGateTitle">
     <div class="start-gate-card">
@@ -877,6 +1141,28 @@
       <div class="modal-footer modal-footer-gap">
         <button type="button" class="btn-header" data-close-modal="modalUpgradeConfirm">Batal</button>
         <button id="btnConfirmUpgradeC" type="button" class="btn-primary-header">Ya, Lanjut ke Jalur C</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Konfirmasi Kembali ke Pemilihan Jalur -->
+  <div id="modalChangeTrackConfirm" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="changeTrackTitle" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="changeTrackTitle">Kembali ke Halaman Pemilihan Jalur?</h2>
+        <button type="button" class="modal-close" data-close-modal="modalChangeTrackConfirm" aria-label="Tutup Konfirmasi">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-copy">
+          Anda akan kembali ke layar awal untuk memilih jalur praktikum (<strong>Jalur A / Jalur B / Jalur C</strong>) atau mengganti identitas kelompok.
+        </p>
+        <p class="modal-copy-warn">
+          <strong>Perhatian:</strong> Seluruh progres perbaikan UI yang sedang dikerjakan akan direset kembali ke kondisi rusak awal.
+        </p>
+      </div>
+      <div class="modal-footer modal-footer-gap">
+        <button type="button" class="btn-header" data-close-modal="modalChangeTrackConfirm">Batal</button>
+        <button id="btnConfirmChangeTrack" type="button" class="btn-primary-header">Ya, Kembali Pilih Jalur</button>
       </div>
     </div>
   </div>
