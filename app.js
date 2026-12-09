@@ -170,7 +170,11 @@
     selectedStartTrack: null,
     logoClickCount: 0,
     logoClickTimer: null,
-    activeMateriIndex: 0
+    activeMateriIndex: 0,
+    hasSimulated: false,
+    resultStale: false,
+    lastSimulationEval: null,
+    simulationHistory: []
   };
 
   const MATERI_PANEL_IDS = [
@@ -298,6 +302,9 @@
     scoreText: document.getElementById('scoreText'),
     scoreSplit: document.getElementById('scoreSplit'),
     scoreProgressFill: document.getElementById('scoreProgressFill'),
+    simHistoryBox: document.getElementById('simHistoryBox'),
+    simHistoryCount: document.getElementById('simHistoryCount'),
+    simHistoryList: document.getElementById('simHistoryList'),
     upgradeBannerB: document.getElementById('upgradeBannerB'),
     btnUpgradeToCFromPanel: document.getElementById('btnUpgradeToCFromPanel'),
     scenarioList: document.getElementById('scenarioList'),
@@ -570,6 +577,7 @@
         relatedTab: 'color',
         relatedScreen: 'main',
         passed: s1Pass,
+        neutralDesc: 'Menguji keterbacaan teks & hierarki judul di cahaya terang',
         reason: s1Pass
           ? `Kontras ${mainContrast.toFixed(2)}:1, Sans-Serif, Judul ${s.titleSize}px Bold > Isi ${s.bodySize}px`
           : `Gagal: ${s1Issues.join(', ')}`,
@@ -585,6 +593,7 @@
         relatedTab: 'touch',
         relatedScreen: 'main',
         passed: s2Pass,
+        neutralDesc: 'Menguji tinggi tombol & jarak aman untuk satu tangan',
         reason: s2Pass
           ? `Tinggi ${s.buttonHeight}px (≥44px) & jarak ${s.buttonGap}px (≥8px)`
           : `Gagal: ${s2Issues.join(', ')}`,
@@ -600,6 +609,7 @@
         relatedTab: 'assets',
         relatedScreen: 'main',
         passed: s3Pass,
+        neutralDesc: 'Menguji proporsi sampul buku & kejelasan lencana status',
         reason: s3Pass
           ? 'Sampul proporsional 2:3 & lencana status kontras'
           : `Gagal: ${s3Issues.join(', ')}`,
@@ -615,6 +625,7 @@
         relatedTab: 'feedback',
         relatedScreen: 'main',
         passed: s4Pass,
+        neutralDesc: 'Menguji notifikasi & respons sistem saat meminjam buku',
         reason: s4Pass
           ? 'Toast informatif & status tombol/stok aktif'
           : `Gagal: ${s4Issues.join(', ')}`,
@@ -630,6 +641,7 @@
         relatedTab: 'touch',
         relatedScreen: 'main',
         passed: s5Pass,
+        neutralDesc: 'Menguji perbedaan visual tombol utama vs tombol Batal',
         reason: s5Pass
           ? `Aksi utama kontras (${btnTextContrast.toFixed(2)}:1), "Batal" sekunder`
           : `Gagal: ${s5Issues.join(', ')}`,
@@ -645,6 +657,7 @@
         relatedTab: 'assets',
         relatedScreen: 'main',
         passed: s6Pass,
+        neutralDesc: 'Menguji kejelasan ikon & label menu navigasi bawah',
         reason: s6Pass
           ? 'Ikon universal & 4 label teks navigasi aktif'
           : `Gagal: ${s6Issues.join(', ')}`,
@@ -660,6 +673,7 @@
         relatedTab: 'error',
         relatedScreen: 'error',
         passed: s7Pass,
+        neutralDesc: 'Menguji keramahan pesan & pengingat saat stok buku habis',
         reason: s7Pass
           ? 'Microcopy ramah bebas jargon + ikon ramah + Pengingat'
           : `Gagal: ${s7Issues.join(', ')}`,
@@ -675,6 +689,7 @@
         relatedTab: 'dark',
         relatedScreen: 'dark',
         passed: s8Pass,
+        neutralDesc: 'Menguji kenyamanan kontras & elevasi pada Dark Mode',
         reason: s8Pass
           ? `Kontras gelap ${darkContrast.toFixed(2)}:1, elevasi & bebas silau`
           : `Gagal: ${s8Issues.join(', ')}`,
@@ -690,6 +705,7 @@
         relatedTab: 'error',
         relatedScreen: 'error',
         passed: s9Pass,
+        neutralDesc: 'Menguji ketersediaan tombol solusi & kembali ke katalog',
         reason: s9Pass
           ? `${solutionCount} tombol solusi aktif termasuk "Kembali ke Katalog"`
           : `Gagal: ${s9Issues.join(', ')}`,
@@ -724,6 +740,25 @@
     return uiState.track === 'C'
       ? evalData.scenarios
       : evalData.scenarios.filter((sc) => sc.track === 'core');
+  }
+
+  function computeTabPassMap(evalData) {
+    return {
+      color: evalData.mainContrast >= 4.5 && evalData.btnTextContrast >= 4.5 && evalData.btnCardContrast >= 3.0,
+      typo:
+        appState.fontFamily === 'sans' &&
+        appState.titleSize >= 20 &&
+        appState.titleSize <= 24 &&
+        appState.titleBold &&
+        appState.bodySize >= 13 &&
+        appState.bodySize <= 16 &&
+        appState.titleSize > appState.bodySize,
+      touch: evalData.s2Pass && appState.cancelStyle === 'secondary',
+      assets: evalData.s3Pass && evalData.s6Pass,
+      feedback: evalData.s4Pass,
+      error: evalData.s7Pass && evalData.s9Pass,
+      dark: evalData.s8Pass
+    };
   }
 
   /* ========================================================================
@@ -923,27 +958,25 @@
       btn.classList.toggle('is-active', btn.dataset.track === uiState.track);
     });
 
-    // Inspector tab status dots
-    const tabPassMap = {
-      color: evalData.mainContrast >= 4.5 && evalData.btnTextContrast >= 4.5 && evalData.btnCardContrast >= 3.0,
-      typo:
-        appState.fontFamily === 'sans' &&
-        appState.titleSize >= 20 &&
-        appState.titleSize <= 24 &&
-        appState.titleBold &&
-        appState.bodySize >= 13 &&
-        appState.bodySize <= 16 &&
-        appState.titleSize > appState.bodySize,
-      touch: evalData.s2Pass && appState.cancelStyle === 'secondary',
-      assets: evalData.s3Pass && evalData.s6Pass,
-      feedback: evalData.s4Pass,
-      error: evalData.s7Pass && evalData.s9Pass,
-      dark: evalData.s8Pass
-    };
+    // Inspector tab status dots (revealed only from verified simulation results)
+    const showVerifiedTabs =
+      uiState.hasSimulated &&
+      !uiState.resultStale &&
+      !uiState.isSimulating &&
+      Boolean(uiState.lastSimulationEval);
 
-    Object.entries(tabPassMap).forEach(([tab, isOk]) => {
-      const dot = el.inspectorTabs.querySelector(`[data-dot="${tab}"]`);
-      if (dot) {
+    const tabPassMap = showVerifiedTabs
+      ? uiState.lastSimulationEval.tabPassMap
+      : null;
+
+    el.inspectorTabs.querySelectorAll('.tab-status-dot[data-dot]').forEach((dot) => {
+      const tabKey = dot.dataset.dot;
+      if (!tabPassMap) {
+        dot.classList.add('is-pending');
+        dot.classList.remove('is-pass', 'is-fail');
+      } else {
+        const isOk = Boolean(tabPassMap[tabKey]);
+        dot.classList.remove('is-pending');
         dot.classList.toggle('is-pass', isOk);
         dot.classList.toggle('is-fail', !isOk);
       }
@@ -977,7 +1010,8 @@
     el.ctrlBodySize.value = String(appState.bodySize);
     el.valBodySize.textContent = `${appState.bodySize}px`;
 
-    const typoOk = tabPassMap.typo;
+    const liveTabPassMap = computeTabPassMap(evalData);
+    const typoOk = liveTabPassMap.typo;
     el.typoHierarchyBadge.classList.toggle('is-pass', typoOk);
     el.typoHierarchyBadge.classList.toggle('is-fail', !typoOk);
     if (typoOk) {
@@ -1361,7 +1395,7 @@
               Pratinjau Dark Mode nyaman untuk membaca katalog perpustakaan di malam hari.
             </p>
             <span class="dark-contrast-chip">
-              WCAG: ${evalData.darkContrast.toFixed(2)}:1 ${evalData.s8Pass ? '✓ LULUS' : '✕ GAGAL'}
+              WCAG: ${evalData.darkContrast.toFixed(2)}:1
             </span>
           </div>
         </div>
@@ -1392,47 +1426,107 @@
   function renderValidatorPanel(evalData) {
     const activeScenarios = getActiveScenarios(evalData);
     const totalCount = activeScenarios.length;
-    const passedCount = activeScenarios.filter((sc) => sc.passed).length;
-    const pct = Math.round((passedCount / totalCount) * 100);
-    const statusCls = passedCount === totalCount ? 'is-pass' : passedCount === 0 ? 'is-fail' : 'is-warn';
-
-    // Header score pill
-    el.headerScoreBadge.className = `score-pill ${statusCls}`;
-    el.headerScoreBadge.textContent = `Skor UX: ${passedCount}/${totalCount}`;
+    const showVerifiedResult =
+      uiState.hasSimulated &&
+      !uiState.resultStale &&
+      !uiState.isSimulating &&
+      Boolean(uiState.lastSimulationEval);
 
     // Run button label
     if (!uiState.isSimulating) {
       el.btnRunSimLabel.textContent = `Jalankan Simulasi Uji UX (${totalCount} Skenario)`;
     }
 
-    // Score summary & progress
-    el.scoreText.textContent = `${passedCount} / ${totalCount} LULUS (${pct}%)`;
-    if (uiState.track === 'C') {
-      const corePass = activeScenarios.filter((s) => s.track === 'core' && s.passed).length;
-      const cPass = activeScenarios.filter((s) => s.track === 'c' && s.passed).length;
-      el.scoreSplit.textContent = `Utama ${corePass}/6 • Jalur C ${cPass}/3`;
+    // Header score pill, Score summary, Progress bar & Upgrade banner
+    if (uiState.isSimulating) {
+      el.headerScoreBadge.className = 'score-pill is-neutral';
+      el.headerScoreBadge.textContent = 'Skor UX: Menguji...';
+      el.scoreText.textContent = `Sedang menguji ${totalCount} skenario...`;
+      el.scoreSplit.textContent = 'Menunggu hasil';
+      el.scoreProgressFill.className = 'progress-fill is-neutral';
+      el.scoreProgressFill.style.width = '0%';
+      if (el.upgradeBannerB) el.upgradeBannerB.classList.add('is-hidden');
+    } else if (showVerifiedResult) {
+      const lastEval = uiState.lastSimulationEval;
+      const passedCount = lastEval.passCount;
+      const verifiedTotal = lastEval.totalCount;
+      const pct = Math.round((passedCount / verifiedTotal) * 100);
+      const statusCls = passedCount === verifiedTotal ? 'is-pass' : passedCount === 0 ? 'is-fail' : 'is-warn';
+
+      el.headerScoreBadge.className = `score-pill ${statusCls}`;
+      el.headerScoreBadge.textContent = `Skor UX: ${passedCount}/${verifiedTotal}`;
+      el.scoreText.textContent = `${passedCount} / ${verifiedTotal} LULUS (${pct}%)`;
+      if (uiState.track === 'C') {
+        const corePass = lastEval.scenarios.filter((s) => s.track === 'core' && s.passed).length;
+        const cPass = lastEval.scenarios.filter((s) => s.track === 'c' && s.passed).length;
+        el.scoreSplit.textContent = `Utama ${corePass}/6 • Jalur C ${cPass}/3`;
+      } else {
+        el.scoreSplit.textContent = passedCount === verifiedTotal ? 'Standar LKPD Terpenuhi' : 'Perlu Perbaikan';
+      }
+      el.scoreProgressFill.className = `progress-fill ${statusCls}`;
+      el.scoreProgressFill.style.width = `${pct}%`;
+
+      if (el.upgradeBannerB) {
+        const showUpgradeBanner = !uiState.teacherUnlocked && uiState.track === 'B' && passedCount === 6;
+        el.upgradeBannerB.classList.toggle('is-hidden', !showUpgradeBanner);
+      }
+    } else if (uiState.hasSimulated && uiState.resultStale) {
+      const lastRun = uiState.simulationHistory[uiState.simulationHistory.length - 1];
+      el.headerScoreBadge.className = 'score-pill is-neutral';
+      el.headerScoreBadge.textContent = 'Skor UX: Perlu Uji Ulang';
+      el.scoreText.textContent = 'Perubahan Belum Diuji';
+      el.scoreSplit.textContent = lastRun
+        ? `Terakhir: ${lastRun.passed}/${lastRun.total} Lulus`
+        : 'Tekan tombol simulasi di atas';
+      el.scoreProgressFill.className = 'progress-fill is-neutral';
+      el.scoreProgressFill.style.width = '0%';
+      if (el.upgradeBannerB) el.upgradeBannerB.classList.add('is-hidden');
     } else {
-      el.scoreSplit.textContent = passedCount === totalCount ? 'Standar LKPD Terpenuhi' : 'Perlu Perbaikan';
-    }
-    el.scoreProgressFill.className = `progress-fill ${statusCls}`;
-    el.scoreProgressFill.style.width = `${pct}%`;
-
-    // Show celebratory B -> C upgrade banner when student finishes 6/6 on Jalur B
-    if (el.upgradeBannerB) {
-      const showUpgradeBanner = !uiState.teacherUnlocked && uiState.track === 'B' && passedCount === 6;
-      el.upgradeBannerB.classList.toggle('is-hidden', !showUpgradeBanner);
+      el.headerScoreBadge.className = 'score-pill is-neutral';
+      el.headerScoreBadge.textContent = 'Skor UX: Belum Diuji';
+      el.scoreText.textContent = 'Belum Diuji';
+      el.scoreSplit.textContent = 'Tekan tombol simulasi di atas';
+      el.scoreProgressFill.className = 'progress-fill is-neutral';
+      el.scoreProgressFill.style.width = '0%';
+      if (el.upgradeBannerB) el.upgradeBannerB.classList.add('is-hidden');
     }
 
-    // Render Scenario List
+    // Render Simulation History Box
+    const history = uiState.simulationHistory || [];
+    if (el.simHistoryBox) {
+      el.simHistoryBox.classList.toggle('is-hidden', history.length === 0);
+      if (history.length > 0) {
+        el.simHistoryCount.textContent = `${history.length}× diuji`;
+        el.simHistoryList.innerHTML = history
+          .map((run) => {
+            const pillCls = run.failed === 0 ? 'is-pass' : run.passed === 0 ? 'is-fail' : 'is-warn';
+            return `
+              <div class="sim-history-item">
+                <div class="sim-history-left">
+                  <span class="sim-history-attempt">#${run.attempt}</span>
+                  <span class="sim-history-detail">Lulus ${run.passed}, Gagal ${run.failed} (Jalur ${escapeHtml(run.track)})</span>
+                </div>
+                <span class="sim-history-pill ${pillCls}">${run.passed}/${run.total}</span>
+              </div>
+            `;
+          })
+          .join('');
+      } else {
+        el.simHistoryList.innerHTML = '';
+      }
+    }
+
+    // Render Scenario List (Neutral Gray until simulated!)
     el.scenarioList.innerHTML = activeScenarios
       .map((sc) => {
-        const simState = uiState.isSimulating ? uiState.simStatuses[sc.id] || 'pending' : sc.passed ? 'pass' : 'fail';
         const isSelected = uiState.selectedScenarioId === sc.id;
-        let badgeText = sc.passed ? 'LULUS' : 'GAGAL';
-        let badgeCls = sc.passed ? 'is-pass' : 'is-fail';
+        let badgeText = 'BELUM DIUJI';
+        let badgeCls = 'is-pending';
+        let descText = sc.neutralDesc;
         let itemExtraCls = '';
 
         if (uiState.isSimulating) {
+          const simState = uiState.simStatuses[sc.id] || 'pending';
           if (simState === 'testing') {
             badgeText = 'MENGUJI...';
             badgeCls = 'is-testing';
@@ -1440,7 +1534,20 @@
           } else if (simState === 'pending') {
             badgeText = 'MENUNGGU';
             badgeCls = 'is-pending';
+          } else if (simState === 'pass') {
+            badgeText = 'LULUS';
+            badgeCls = 'is-pass';
+            descText = sc.reason;
+          } else if (simState === 'fail') {
+            badgeText = 'GAGAL';
+            badgeCls = 'is-fail';
+            descText = sc.reason;
           }
+        } else if (showVerifiedResult) {
+          const snap = uiState.lastSimulationEval.scenarios.find((item) => item.id === sc.id) || sc;
+          badgeText = snap.passed ? 'LULUS' : 'GAGAL';
+          badgeCls = snap.passed ? 'is-pass' : 'is-fail';
+          descText = snap.reason;
         }
 
         return `
@@ -1454,7 +1561,7 @@
               <span class="scenario-code">${sc.code}</span>
               <div class="scenario-text">
                 <span class="scenario-title">${escapeHtml(sc.title)}</span>
-                <span class="scenario-reason">${escapeHtml(sc.reason)}</span>
+                <span class="scenario-reason">${escapeHtml(descText)}</span>
               </div>
             </div>
             <span class="scenario-badge ${badgeCls}">${badgeText}</span>
@@ -1466,12 +1573,27 @@
     // Update Persona Stage when not mid-animation
     if (!uiState.isSimulating) {
       const selected = activeScenarios.find((s) => s.id === uiState.selectedScenarioId) || activeScenarios[0];
-      if (selected) {
+      if (showVerifiedResult && selected) {
+        const snap = uiState.lastSimulationEval.scenarios.find((item) => item.id === selected.id) || selected;
+        updatePersonaCard({
+          persona: snap.persona,
+          mood: snap.passed ? 'happy' : 'protest',
+          moodLabel: snap.passed ? 'Puas (Lulus)' : 'Protes (Gagal)',
+          quote: snap.passed ? snap.passQuote : snap.failQuote
+        });
+      } else if (uiState.hasSimulated && uiState.resultStale) {
+        updatePersonaCard({
+          persona: selected ? selected.persona : 'raka',
+          mood: 'neutral',
+          moodLabel: 'Perlu Uji Ulang',
+          quote: 'Pengaturan desain baru saja diubah. Klik "Jalankan Simulasi Uji UX" untuk menguji ulang rancangan terbaru!'
+        });
+      } else if (selected) {
         updatePersonaCard({
           persona: selected.persona,
-          mood: selected.passed ? 'happy' : 'protest',
-          moodLabel: selected.passed ? 'Puas (Lulus)' : 'Protes (Gagal)',
-          quote: selected.passed ? selected.passQuote : selected.failQuote
+          mood: 'neutral',
+          moodLabel: 'Siap Menguji',
+          quote: `Skenario ${selected.code} (${selected.title}): ${selected.neutralDesc}. Klik "Jalankan Simulasi Uji UX" untuk melihat hasilnya.`
         });
       }
     }
@@ -1647,6 +1769,13 @@
     el.btnRunSimulation.disabled = false;
   }
 
+  function markDesignModified() {
+    cancelSimulation();
+    if (uiState.hasSimulated) {
+      uiState.resultStale = true;
+    }
+  }
+
   function runSimulation() {
     const runId = ++uiState.activeSimulationId;
     uiState.isSimulating = true;
@@ -1720,6 +1849,32 @@
       const passCount = latestActive.filter((s) => s.passed).length;
       const total = latestActive.length;
 
+      uiState.hasSimulated = true;
+      uiState.resultStale = false;
+      uiState.lastSimulationEval = {
+        track: uiState.track,
+        passCount,
+        totalCount: total,
+        scenarios: latestActive.map((s) => ({ ...s })),
+        tabPassMap: computeTabPassMap(latestEval)
+      };
+
+      uiState.simulationHistory.push({
+        attempt: uiState.simulationHistory.length + 1,
+        track: uiState.track,
+        passed: passCount,
+        failed: total - passCount,
+        total,
+        timeStr: new Date().toLocaleTimeString('id-ID', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        }),
+        failedCodes: latestActive.filter((s) => !s.passed).map((s) => s.code)
+      });
+
+      saveCurrentSession();
+      syncInspectorControls(latestEval);
       renderValidatorPanel(latestEval);
 
       if (passCount === total) {
@@ -1795,12 +1950,20 @@
   function exportReportPNG() {
     const evalData = evaluateScenarios(appState);
     const activeScenarios = getActiveScenarios(evalData);
-    const passCount = activeScenarios.filter((s) => s.passed).length;
-    const total = activeScenarios.length;
     const isJalurC = uiState.track === 'C';
+    const history = uiState.simulationHistory || [];
+    const hasAnySim = history.length > 0 && Boolean(uiState.lastSimulationEval);
+    const showVerifiedTable = hasAnySim && !uiState.resultStale && uiState.lastSimulationEval.track === uiState.track;
+
+    const historyStartY = 492;
+    const historyRowH = 34;
+    const historyRowGap = 6;
+    const historyBlockH = history.length === 0 ? 54 : history.length * (historyRowH + historyRowGap) + 4;
+    const tableStartY = historyStartY + historyBlockH + 34;
+    const rowH = 44;
 
     const width = 1200;
-    const height = isJalurC ? 1140 : 940;
+    const height = Math.max(940, tableStartY + activeScenarios.length * (rowH + 6) + 52);
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
@@ -1823,16 +1986,23 @@
     ctx.font = '16px system-ui, -apple-system, Segoe UI, sans-serif';
     ctx.fillText('SMK Kelas X PPLG • Dasar-Dasar PPLG (Desain UI, Aset Digital & Validasi UX)', 40, 82);
 
-    // Score Pill in Header
-    const allPass = passCount === total;
-    ctx.fillStyle = allPass ? '#10B981' : passCount === 0 ? '#EF4444' : '#F59E0B';
+    // Score Pill in Header (from latest completed simulation, or BELUM DIUJI)
+    let pillBg = '#64748B';
+    let pillLabel = 'BELUM DIUJI';
+    if (hasAnySim) {
+      const lastSim = uiState.lastSimulationEval;
+      const allPass = lastSim.passCount === lastSim.totalCount;
+      pillBg = allPass ? '#10B981' : lastSim.passCount === 0 ? '#EF4444' : '#F59E0B';
+      pillLabel = `${allPass ? 'LULUS' : 'PROGRES'} ${lastSim.passCount}/${lastSim.totalCount}`;
+    }
+    ctx.fillStyle = pillBg;
     drawRoundRect(ctx, width - 250, 29, 210, 56, 14);
     ctx.fill();
 
     ctx.fillStyle = '#FFFFFF';
     ctx.textAlign = 'center';
     ctx.font = 'bold 22px system-ui, -apple-system, Segoe UI, sans-serif';
-    ctx.fillText(`${allPass ? 'LULUS' : 'PROGRES'} ${passCount}/${total}`, width - 145, 65);
+    ctx.fillText(pillLabel, width - 145, 65);
     ctx.textAlign = 'left';
 
     // Metadata Card
@@ -1967,19 +2137,99 @@
       ctx.fillText(cfg.sub, x + 14, y + 70);
     });
 
-    // Usability Test Table
-    const tableStartY = 486;
+    // Simulation Attempts History Section
     ctx.fillStyle = '#0F172A';
     ctx.font = 'bold 18px system-ui, -apple-system, Segoe UI, sans-serif';
-    ctx.fillText('Hasil Pengujian Skenario UX (Usability Test Table)', 40, tableStartY - 12);
+    const staleTag = uiState.resultStale ? ' • Ada perubahan belum diuji ulang' : '';
+    ctx.fillText(`Riwayat Hasil Simulasi Uji UX (${history.length}× Pengujian${staleTag})`, 40, historyStartY - 12);
 
-    const rowH = 44;
+    if (history.length === 0) {
+      ctx.fillStyle = '#FFFFFF';
+      drawRoundRect(ctx, 40, historyStartY, width - 80, 44, 8);
+      ctx.fill();
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#64748B';
+      ctx.font = '13px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.fillText('Belum ada simulasi yang dijalankan. Tekan "Jalankan Simulasi Uji UX" sebelum mengunduh bukti.', 56, historyStartY + 27);
+    } else {
+      history.forEach((run, idx) => {
+        const hy = historyStartY + idx * (historyRowH + historyRowGap);
+        const allOk = run.failed === 0;
+        const noneOk = run.passed === 0;
+
+        ctx.fillStyle = '#FFFFFF';
+        drawRoundRect(ctx, 40, hy, width - 80, historyRowH, 8);
+        ctx.fill();
+        ctx.strokeStyle = allOk ? '#A7F3D0' : noneOk ? '#FECACA' : '#FDE68A';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // Attempt badge
+        ctx.fillStyle = '#EEF2FF';
+        drawRoundRect(ctx, 52, hy + 6, 86, 22, 6);
+        ctx.fill();
+        ctx.fillStyle = '#4338CA';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 11.5px system-ui, -apple-system, Segoe UI, sans-serif';
+        ctx.fillText(`Simulasi #${run.attempt}`, 95, hy + 21);
+        ctx.textAlign = 'left';
+
+        // Track & time
+        ctx.fillStyle = '#64748B';
+        ctx.font = '12px system-ui, -apple-system, Segoe UI, sans-serif';
+        ctx.fillText(`Jalur ${run.track} • ${run.timeStr}`, 150, hy + 21);
+
+        // Pass / Fail summary
+        ctx.fillStyle = '#0F172A';
+        ctx.font = 'bold 12.5px system-ui, -apple-system, Segoe UI, sans-serif';
+        ctx.fillText(`Lulus ${run.passed}, Gagal ${run.failed} (${run.passed}/${run.total})`, 325, hy + 21);
+
+        // Failed scenario codes
+        const detailText = run.failedCodes && run.failedCodes.length > 0
+          ? `Gagal: ${run.failedCodes.join(', ')}`
+          : 'Semua Skenario Lulus';
+        ctx.fillStyle = '#475569';
+        ctx.font = '12px system-ui, -apple-system, Segoe UI, sans-serif';
+        wrapText(ctx, detailText, 560, hy + 21, 500, 14, 1);
+
+        // Percentage pill
+        const pctRun = Math.round((run.passed / run.total) * 100);
+        ctx.fillStyle = allOk ? '#ECFDF5' : noneOk ? '#FEF2F2' : '#FFFBEB';
+        drawRoundRect(ctx, width - 130, hy + 6, 74, 22, 11);
+        ctx.fill();
+        ctx.fillStyle = allOk ? '#059669' : noneOk ? '#DC2626' : '#B45309';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 11.5px system-ui, -apple-system, Segoe UI, sans-serif';
+        ctx.fillText(`${pctRun}%`, width - 93, hy + 21);
+        ctx.textAlign = 'left';
+      });
+    }
+
+    // Usability Test Table
+    ctx.fillStyle = '#0F172A';
+    ctx.font = 'bold 18px system-ui, -apple-system, Segoe UI, sans-serif';
+    ctx.fillText('Hasil Pengujian Skenario UX Terakhir (Usability Test Table)', 40, tableStartY - 12);
+
     activeScenarios.forEach((sc, idx) => {
       const ry = tableStartY + idx * (rowH + 6);
+      const snap = showVerifiedTable
+        ? uiState.lastSimulationEval.scenarios.find((item) => item.id === sc.id) || sc
+        : null;
+
+      const isPass = snap ? snap.passed : null;
+      const borderCol = snap ? (isPass ? '#A7F3D0' : '#FECACA') : '#CBD5E1';
+      const descText = snap ? snap.reason : sc.neutralDesc;
+      const badgeBg = snap ? (isPass ? '#ECFDF5' : '#FEF2F2') : '#F1F5F9';
+      const badgeTextCol = snap ? (isPass ? '#059669' : '#DC2626') : '#475569';
+      const badgeLabel = snap ? (isPass ? 'LULUS' : 'GAGAL') : 'BELUM DIUJI';
+
       ctx.fillStyle = '#FFFFFF';
       drawRoundRect(ctx, 40, ry, width - 80, rowH, 8);
       ctx.fill();
-      ctx.strokeStyle = sc.passed ? '#A7F3D0' : '#FECACA';
+      ctx.strokeStyle = borderCol;
       ctx.lineWidth = 1.2;
       ctx.stroke();
 
@@ -1998,19 +2248,19 @@
       ctx.font = 'bold 13.5px system-ui, -apple-system, Segoe UI, sans-serif';
       ctx.fillText(sc.title, 108, ry + 27);
 
-      // Reason
+      // Reason / Neutral description
       ctx.fillStyle = '#475569';
       ctx.font = '12.5px system-ui, -apple-system, Segoe UI, sans-serif';
-      wrapText(ctx, sc.reason, 345, ry + 27, 670, 16, 1);
+      wrapText(ctx, descText, 345, ry + 27, 650, 16, 1);
 
       // Status Pill
-      ctx.fillStyle = sc.passed ? '#ECFDF5' : '#FEF2F2';
-      drawRoundRect(ctx, width - 150, ry + 9, 94, 26, 13);
+      ctx.fillStyle = badgeBg;
+      drawRoundRect(ctx, width - 160, ry + 9, 104, 26, 13);
       ctx.fill();
-      ctx.fillStyle = sc.passed ? '#059669' : '#DC2626';
+      ctx.fillStyle = badgeTextCol;
       ctx.textAlign = 'center';
-      ctx.font = 'bold 12px system-ui, -apple-system, Segoe UI, sans-serif';
-      ctx.fillText(sc.passed ? 'LULUS' : 'GAGAL', width - 103, ry + 26);
+      ctx.font = 'bold 11.5px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.fillText(badgeLabel, width - 108, ry + 26);
       ctx.textAlign = 'left';
     });
 
@@ -2046,7 +2296,7 @@
      ======================================================================== */
   function bindColorPair(colorInput, hexInput, stateKey) {
     colorInput.addEventListener('input', () => {
-      cancelSimulation();
+      markDesignModified();
       appState[stateKey] = colorInput.value.toUpperCase();
       hexInput.value = appState[stateKey];
       renderAll();
@@ -2055,7 +2305,7 @@
     hexInput.addEventListener('input', () => {
       const norm = normalizeHex(hexInput.value);
       if (norm) {
-        cancelSimulation();
+        markDesignModified();
         appState[stateKey] = norm;
         colorInput.value = norm;
         renderAll();
@@ -2070,7 +2320,7 @@
   function applyTeacherPreset(presetId) {
     const preset = TEACHER_PRESETS[presetId];
     if (!preset) return;
-    cancelSimulation();
+    markDesignModified();
     appState = { ...BROKEN_STATE, ...preset.state };
     resetLoanSimulation();
     setInspectorTab(preset.focusTab);
@@ -2127,7 +2377,8 @@
       track: uiState.track,
       initialTrack: uiState.initialTrack || uiState.track,
       upgradedFromB: Boolean(uiState.upgradedFromB),
-      startedAt: uiState.startedAt || Date.now()
+      startedAt: uiState.startedAt || Date.now(),
+      simulationHistory: uiState.simulationHistory || []
     });
   }
 
@@ -2160,6 +2411,10 @@
     uiState.startedAt = Date.now();
     uiState.showJalurAHints = chosenTrack === 'A';
     uiState.selectedScenarioId = 1;
+    uiState.hasSimulated = false;
+    uiState.resultStale = false;
+    uiState.lastSimulationEval = null;
+    uiState.simulationHistory = [];
 
     saveCurrentSession();
 
@@ -2178,6 +2433,9 @@
     cancelSimulation();
     uiState.track = 'C';
     uiState.upgradedFromB = true;
+    if (uiState.hasSimulated) {
+      uiState.resultStale = true;
+    }
     saveCurrentSession();
     closeModal(el.modalUpgradeConfirm);
     renderAll();
@@ -2243,6 +2501,10 @@
     uiState.selectedStartTrack = null;
     uiState.showJalurAHints = true;
     uiState.selectedScenarioId = 1;
+    uiState.hasSimulated = false;
+    uiState.resultStale = false;
+    uiState.lastSimulationEval = null;
+    uiState.simulationHistory = [];
 
     el.groupNameInput.value = '';
     el.groupNameInput.readOnly = true;
@@ -2318,6 +2580,11 @@
       uiState.upgradedFromB = Boolean(saved.upgradedFromB);
       uiState.startedAt = saved.startedAt || Date.now();
       uiState.showJalurAHints = saved.track === 'A';
+      if (Array.isArray(saved.simulationHistory) && saved.simulationHistory.length > 0) {
+        uiState.simulationHistory = saved.simulationHistory;
+        uiState.hasSimulated = true;
+        uiState.resultStale = true;
+      }
 
       el.groupNameInput.value = uiState.groupName;
       el.groupNameInput.readOnly = true;
@@ -2446,7 +2713,7 @@
         const row = swatch.closest('.swatch-row');
         const targetKey = row ? row.dataset.target : null;
         if (targetKey && targetKey in appState) {
-          cancelSimulation();
+          markDesignModified();
           appState[targetKey] = swatch.dataset.color.toUpperCase();
           renderAll();
         }
@@ -2455,142 +2722,142 @@
 
     // Cat 2 Typography
     el.ctrlFontDecorative.addEventListener('click', () => {
-      cancelSimulation();
+      markDesignModified();
       appState.fontFamily = 'decorative';
       renderAll();
     });
     el.ctrlFontSans.addEventListener('click', () => {
-      cancelSimulation();
+      markDesignModified();
       appState.fontFamily = 'sans';
       renderAll();
     });
     el.ctrlTitleSize.addEventListener('input', () => {
-      cancelSimulation();
+      markDesignModified();
       appState.titleSize = Number(el.ctrlTitleSize.value);
       renderAll();
     });
     el.ctrlTitleBold.addEventListener('change', () => {
-      cancelSimulation();
+      markDesignModified();
       appState.titleBold = el.ctrlTitleBold.checked;
       renderAll();
     });
     el.ctrlBodySize.addEventListener('input', () => {
-      cancelSimulation();
+      markDesignModified();
       appState.bodySize = Number(el.ctrlBodySize.value);
       renderAll();
     });
 
     // Cat 3 Touch & Buttons
     el.ctrlButtonHeight.addEventListener('input', () => {
-      cancelSimulation();
+      markDesignModified();
       appState.buttonHeight = Number(el.ctrlButtonHeight.value);
       renderAll();
     });
     el.ctrlButtonGap.addEventListener('input', () => {
-      cancelSimulation();
+      markDesignModified();
       appState.buttonGap = Number(el.ctrlButtonGap.value);
       renderAll();
     });
     el.ctrlCancelSame.addEventListener('click', () => {
-      cancelSimulation();
+      markDesignModified();
       appState.cancelStyle = 'same';
       renderAll();
     });
     el.ctrlCancelSecondary.addEventListener('click', () => {
-      cancelSimulation();
+      markDesignModified();
       appState.cancelStyle = 'secondary';
       renderAll();
     });
 
     // Cat 4 Assets & Nav
     el.ctrlCoverStretched.addEventListener('click', () => {
-      cancelSimulation();
+      markDesignModified();
       appState.coverAspect = 'stretched';
       renderAll();
     });
     el.ctrlCoverProportional.addEventListener('click', () => {
-      cancelSimulation();
+      markDesignModified();
       appState.coverAspect = 'ratio-2-3';
       renderAll();
     });
     el.ctrlStatusBadge.addEventListener('change', () => {
-      cancelSimulation();
+      markDesignModified();
       appState.statusBadgeContrast = el.ctrlStatusBadge.checked;
       renderAll();
     });
     el.ctrlNavAbstract.addEventListener('click', () => {
-      cancelSimulation();
+      markDesignModified();
       appState.navIconStyle = 'abstract';
       renderAll();
     });
     el.ctrlNavUniversal.addEventListener('click', () => {
-      cancelSimulation();
+      markDesignModified();
       appState.navIconStyle = 'universal';
       renderAll();
     });
     el.ctrlNavLabels.addEventListener('change', () => {
-      cancelSimulation();
+      markDesignModified();
       appState.navShowLabels = el.ctrlNavLabels.checked;
       renderAll();
     });
 
     // Cat 5 Feedback
     el.ctrlFeedbackToast.addEventListener('change', () => {
-      cancelSimulation();
+      markDesignModified();
       appState.feedbackToast = el.ctrlFeedbackToast.checked;
       renderAll();
     });
     el.ctrlFeedbackMicrocopy.addEventListener('input', () => {
-      cancelSimulation();
+      markDesignModified();
       appState.feedbackMicrocopy = el.ctrlFeedbackMicrocopy.value;
       renderAll();
     });
     el.ctrlFeedbackBtnState.addEventListener('change', () => {
-      cancelSimulation();
+      markDesignModified();
       appState.feedbackButtonState = el.ctrlFeedbackBtnState.checked;
       renderAll();
     });
     el.ctrlFeedbackAudio.addEventListener('change', () => {
-      cancelSimulation();
+      markDesignModified();
       appState.feedbackAudio = el.ctrlFeedbackAudio.checked;
       renderAll();
     });
 
     // Jalur C Error State
     el.ctrlErrorMicrocopy.addEventListener('input', () => {
-      cancelSimulation();
+      markDesignModified();
       appState.errorMicrocopy = el.ctrlErrorMicrocopy.value;
       renderAll();
     });
     el.ctrlErrorIconTechnical.addEventListener('click', () => {
-      cancelSimulation();
+      markDesignModified();
       appState.errorIconStyle = 'technical';
       renderAll();
     });
     el.ctrlErrorIconFriendly.addEventListener('click', () => {
-      cancelSimulation();
+      markDesignModified();
       appState.errorIconStyle = 'friendly';
       renderAll();
     });
     el.ctrlErrorNotify.addEventListener('change', () => {
-      cancelSimulation();
+      markDesignModified();
       appState.errorActionNotify = el.ctrlErrorNotify.checked;
       renderAll();
     });
     el.ctrlErrorBack.addEventListener('change', () => {
-      cancelSimulation();
+      markDesignModified();
       appState.errorActionBack = el.ctrlErrorBack.checked;
       renderAll();
     });
     el.ctrlErrorSimilar.addEventListener('change', () => {
-      cancelSimulation();
+      markDesignModified();
       appState.errorActionSimilar = el.ctrlErrorSimilar.checked;
       renderAll();
     });
 
     // Reset to broken
     el.btnResetBroken.addEventListener('click', () => {
-      cancelSimulation();
+      markDesignModified();
       appState = { ...BROKEN_STATE };
       resetLoanSimulation();
       setInspectorTab('color');

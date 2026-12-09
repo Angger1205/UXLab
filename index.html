@@ -51,8 +51,8 @@
         <button id="btnChangeTrack" type="button" class="btn-change-track" title="Kembali ke halaman pemilihan jalur (progres direset)">↺ Pilih Jalur</button>
         <button id="btnUpgradeToC" type="button" class="btn-upgrade-c is-hidden" title="Selesai lebih cepat? Lanjut ke Jalur C untuk nilai tambah">↑ Lanjut Jalur C</button>
       </div>
-      <div id="headerScoreBadge" class="score-pill is-fail" aria-live="polite">
-        Skor UX: 0/6
+      <div id="headerScoreBadge" class="score-pill is-neutral" aria-live="polite">
+        Skor UX: Belum Diuji
       </div>
     </div>
 
@@ -169,31 +169,31 @@
       <!-- Category Tab Navigation -->
       <nav id="inspectorTabs" class="inspector-tabs" role="tablist" aria-label="Kategori Perbaikan UI">
         <button type="button" class="tab-btn is-active" data-tab="color" role="tab" aria-selected="true">
-          <span class="tab-status-dot is-fail" data-dot="color"></span>
+          <span class="tab-status-dot is-pending" data-dot="color"></span>
           <span>1. Warna</span>
         </button>
         <button type="button" class="tab-btn" data-tab="typo" role="tab" aria-selected="false">
-          <span class="tab-status-dot is-fail" data-dot="typo"></span>
+          <span class="tab-status-dot is-pending" data-dot="typo"></span>
           <span>2. Tipografi</span>
         </button>
         <button type="button" class="tab-btn" data-tab="touch" role="tab" aria-selected="false">
-          <span class="tab-status-dot is-fail" data-dot="touch"></span>
+          <span class="tab-status-dot is-pending" data-dot="touch"></span>
           <span>3. Tombol</span>
         </button>
         <button type="button" class="tab-btn" data-tab="assets" role="tab" aria-selected="false">
-          <span class="tab-status-dot is-fail" data-dot="assets"></span>
+          <span class="tab-status-dot is-pending" data-dot="assets"></span>
           <span>4. Aset &amp; Nav</span>
         </button>
         <button type="button" class="tab-btn" data-tab="feedback" role="tab" aria-selected="false">
-          <span class="tab-status-dot is-fail" data-dot="feedback"></span>
+          <span class="tab-status-dot is-pending" data-dot="feedback"></span>
           <span>5. Feedback</span>
         </button>
         <button type="button" class="tab-btn jalur-c-only" data-tab="error" role="tab" aria-selected="false">
-          <span class="tab-status-dot is-fail" data-dot="error"></span>
+          <span class="tab-status-dot is-pending" data-dot="error"></span>
           <span>6. Error State</span>
         </button>
         <button type="button" class="tab-btn jalur-c-only" data-tab="dark" role="tab" aria-selected="false">
-          <span class="tab-status-dot is-fail" data-dot="dark"></span>
+          <span class="tab-status-dot is-pending" data-dot="dark"></span>
           <span>7. Dark Mode</span>
         </button>
       </nav>
@@ -684,13 +684,13 @@
             <div class="persona-meta">
               <div class="persona-name-row">
                 <strong id="personaName">Raka</strong>
-                <span id="personaMood" class="persona-mood-pill">Menunggu Uji</span>
+                <span id="personaMood" class="persona-mood-pill">Siap Menguji</span>
               </div>
               <span id="personaRole" class="persona-role">Siswa Kelas X PPLG</span>
             </div>
           </div>
           <div class="persona-bubble">
-            <p id="personaQuote">Klik "Jalankan Simulasi Uji UX" atau pilih skenario di bawah untuk menguji tampilan PerpusGo.</p>
+            <p id="personaQuote">Raka &amp; Bu Sari siap menguji tampilan PerpusGo. Perbaiki desain di panel kiri, lalu klik "Jalankan Simulasi Uji UX".</p>
           </div>
         </div>
 
@@ -705,12 +705,21 @@
         <!-- Overall Score Summary -->
         <div id="scoreSummary" class="score-summary">
           <div class="score-row">
-            <span id="scoreText" class="score-main">0 / 6 LULUS (0%)</span>
-            <span id="scoreSplit" class="score-split"></span>
+            <span id="scoreText" class="score-main">Belum Diuji</span>
+            <span id="scoreSplit" class="score-split">Tekan tombol simulasi di atas</span>
           </div>
           <div class="progress-track">
-            <div id="scoreProgressFill" class="progress-fill is-fail" style="width: 0%;"></div>
+            <div id="scoreProgressFill" class="progress-fill is-neutral" style="width: 0%;"></div>
           </div>
+        </div>
+
+        <!-- Simulation Attempts History -->
+        <div id="simHistoryBox" class="sim-history-box is-hidden" aria-live="polite">
+          <div class="sim-history-head">
+            <span>Riwayat Hasil Simulasi</span>
+            <span id="simHistoryCount" class="sim-history-count">0× diuji</span>
+          </div>
+          <div id="simHistoryList" class="sim-history-list"></div>
         </div>
 
         <!-- Jalur B -> Jalur C Upgrade Banner (when 6/6 achieved) -->
